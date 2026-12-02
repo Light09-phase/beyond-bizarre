@@ -31,6 +31,7 @@ import {
   Clock as ClockIcon,
   ExternalLink as ExternalLinkIcon
 } from 'lucide-react';
+import { SliceIn as FadeScaleIn, MangaBackdrop, MangaHeader, Tilt, SfxBurst, FloatingPanels3D } from './MangaFX';
 
 // ============================================================================
 // ANIMATION & SCROLL UTILITIES
@@ -56,20 +57,6 @@ function useVisibility(rootMargin = "0px") {
   return [ref as any, isVisible];
 }
 
-const FadeScaleIn: React.FC<{ children: React.ReactNode, delay?: number, className?: string }> = ({ children, delay = 0, className = "" }) => {
-  const [ref, isVisible] = useVisibility("-40px 0px");
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out transform ${
-        isVisible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
 
 const ScrollBackground: React.FC<{ activeOpacity?: string, className?: string }> = ({ activeOpacity = "opacity-100", className = "" }) => {
   const [ref, isVisible] = useVisibility("0px 0px");
@@ -411,12 +398,12 @@ const MediaStage: React.FC<MediaStageProps> = ({
   videos,
   variant = 'plate',
   className = '',
-  stageClassName = 'bg-[#121216]',
-  barClassName = 'bg-[#070709] border-t border-[#2a2418]',
-  buttonClassName = 'w-14 h-14 border-[#c3a35e] text-[#c3a35e] group-hover:bg-[#c3a35e] group-hover:text-black',
+  stageClassName = 'bg-[#0e0e0e]',
+  barClassName = 'bg-[#050505] border-t border-[#2a2a2a]',
+  buttonClassName = 'w-14 h-14 border-[#c5a059] text-[#c5a059] group-hover:bg-[#c5a059] group-hover:text-black',
   iconClassName = 'w-6 h-6',
-  tabActiveClassName = 'bg-[#1c1a24] text-[#e6c278] border-[#c3a35e] shadow-[0_0_10px_rgba(195,163,94,0.3)]',
-  tabIdleClassName = 'bg-[#0e0d12] text-[#716c62] border-[#221e15] hover:text-[#a09a8e] hover:border-[#3d3423]',
+  tabActiveClassName = 'bg-[#101010] text-[#e6c278] border-[#c5a059] shadow-[0_0_10px_rgba(197,160,89,0.3)]',
+  tabIdleClassName = 'bg-[#0a0a0a] text-[#7c7c7c] border-[#151515] hover:text-[#a8a8a8] hover:border-[#444444]',
   background,
   overlays,
 }) => {
@@ -488,7 +475,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
 
   const timeLabel = media ? `${formatTime(media.start)}${media.end ? `–${formatTime(media.end)}` : ''}` : '';
   const chipCls =
-    'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono border border-[#3d3423] bg-[#14121a] text-[#e6c278]';
+    'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono border border-[#444444] bg-[#0b0b0b] text-[#e6c278]';
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -541,9 +528,9 @@ const MediaStage: React.FC<MediaStageProps> = ({
 
         {media?.kind === 'link' && !forceEmbed && (
           <div className="relative z-10 flex flex-col items-center gap-2 px-4 text-center">
-            <ExternalLinkIcon className="w-6 h-6 text-[#8a857a]" />
-            <span className="text-[11px] font-mono text-[#b8b3a8] break-all">{media.provider}</span>
-            <span className="text-[10px] font-mono text-[#716c62]">Not a known video host — it may refuse to embed.</span>
+            <ExternalLinkIcon className="w-6 h-6 text-[#9a9a9a]" />
+            <span className="text-[11px] font-mono text-[#bcbcbc] break-all">{media.provider}</span>
+            <span className="text-[10px] font-mono text-[#7c7c7c]">Not a known video host — it may refuse to embed.</span>
             <div className="flex flex-wrap justify-center gap-2">
               <a
                 href={media.openUrl?.(media.start)}
@@ -592,7 +579,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
                   type="button"
                   onClick={jumpToStart}
                   title="Restart this reference at its timestamp"
-                  className={`${chipCls} hover:text-white hover:border-[#c3a35e] transition-colors`}
+                  className={`${chipCls} hover:text-white hover:border-[#c5a059] transition-colors`}
                 >
                   <ClockIcon className="w-3 h-3" />
                   Jump to {timeLabel}
@@ -609,7 +596,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open the original link"
-                className={`${chipCls} text-[#8a857a] hover:text-white transition-colors`}
+                className={`${chipCls} text-[#9a9a9a] hover:text-white transition-colors`}
               >
                 <ExternalLinkIcon className="w-3 h-3" />
                 Open
@@ -725,14 +712,14 @@ interface SkillNode {
 // ============================================================================
 
 const styleRanks = [
-  { rank: "D", title: "Di Molto!", color: "border-[#555] text-[#8a857a]" },
-  { rank: "C", title: "Crazy!!", color: "border-[#666] text-[#a09a8e]" },
-  { rank: "B", title: "Bizarre!", color: "border-[#888] text-[#c7c2b5]" },
-  { rank: "BB", title: "BEYOND!", color: "border-[#c3a35e] text-[#e6c278]" },
+  { rank: "D", title: "Di Molto!", color: "border-[#555] text-[#9a9a9a]" },
+  { rank: "C", title: "Crazy!!", color: "border-[#666] text-[#a8a8a8]" },
+  { rank: "B", title: "Bizarre!", color: "border-[#888] text-[#d4d4d4]" },
+  { rank: "BB", title: "BEYOND!", color: "border-[#c5a059] text-[#e6c278]" },
   { rank: "A", title: "All Star!", color: "border-[#e6c278] text-[#e6c278]" },
   { rank: "S", title: "Stardust!", color: "border-[#34d399] text-[#34d399]" },
-  { rank: "SS", title: "Super!", color: "border-[#60a5fa] text-[#60a5fa]" },
-  { rank: "SSS", title: "SSS Style!", color: "border-[#c084fc] text-[#c084fc]" },
+  { rank: "SS", title: "Super!", color: "border-[#d8d8d8] text-[#d8d8d8]" },
+  { rank: "SSS", title: "SSS Style!", color: "border-[#ececec] text-[#ececec]" },
   { rank: "O", title: "OVERDRIVE", color: "border-[#ff2a4b] text-[#ff4d6d] font-bold bg-[#26050b]" },
 ];
 
@@ -1661,33 +1648,34 @@ const CodexBox: React.FC<CodexBoxProps> = ({
   subtitle,
   badge,
   children,
-  accentColor = "border-[#2a2418] hover:border-[#c3a35e]",
+  accentColor = "border-[#2a2a2a] hover:border-[#c5a059]",
   className = ""
 }) => {
   return (
     <FadeScaleIn className={className}>
-      <div className={`group relative bg-[#0a0a0d] border ${accentColor} transition-all duration-300 transform hover:-translate-y-1 hover:scale-[1.01] hover:shadow-[0_0_25px_rgba(195,163,94,0.18)] p-6 rounded-sm overflow-hidden h-full`}>
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c3a35e]/40 to-transparent group-hover:via-[#c3a35e] transition-all duration-500" />
+      <Tilt className={`group bb-codex relative bg-[#080808] border ${accentColor} p-6 rounded-sm overflow-hidden h-full`}>
+        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c5a059]/40 to-transparent group-hover:via-[#c5a059] transition-all duration-500" />
+        <div className="bb-codex-corner" />
         
         {(title || badge) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#2a2418] group-hover:border-[#3d3423] transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#2a2a2a] group-hover:border-[#444444] transition-colors">
             <div>
               <h4 className="text-xl md:text-2xl font-['Gilda_Display',serif] text-[#e6c278] group-hover:text-white transition-colors tracking-wide">
                 {title}
               </h4>
               {subtitle && (
-                <span className="text-xs font-mono text-[#8a857a] block mt-0.5">{subtitle}</span>
+                <span className="text-xs font-mono text-[#9a9a9a] block mt-0.5">{subtitle}</span>
               )}
             </div>
             {badge && (
-              <span className="self-start sm:self-auto bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] group-hover:border-[#d9181b] text-xs font-mono px-2.5 py-1 transition-colors">
-                {badge}
+              <span className="self-start sm:self-auto -skew-x-12 bg-[#c5a059] px-3 py-1 text-xs font-bold font-mono tracking-wider text-black transition-colors group-hover:bg-white">
+                <span className="block skew-x-12">{badge}</span>
               </span>
             )}
           </div>
         )}
         {children}
-      </div>
+      </Tilt>
     </FadeScaleIn>
   );
 };
@@ -1735,10 +1723,10 @@ const AnimatedStatBar: React.FC<{
   const percentage = Math.min(100, (currentVal / max) * 100);
 
   return (
-    <div ref={ref} className="bg-[#0a0a0d] border border-[#2a2418] hover:border-[#c3a35e] transition-all duration-300 p-5 rounded-sm group shadow-lg">
+    <div ref={ref} className="bg-[#080808] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 p-5 rounded-sm group shadow-lg">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-[#14121a] border border-[#3d3322] flex items-center justify-center">
+          <div className="p-2 bg-[#0b0b0b] border border-[#444444] flex items-center justify-center">
             {icon}
           </div>
           <h5 className="text-lg font-['Gilda_Display',serif] text-[#e6c278] group-hover:text-white transition-colors">
@@ -1746,13 +1734,13 @@ const AnimatedStatBar: React.FC<{
           </h5>
         </div>
         <div className="text-xl font-mono font-bold text-[#e6c278]">
-          {currentVal} <span className="text-xs text-[#8a857a]">/ {max}</span>
+          {currentVal} <span className="text-xs text-[#9a9a9a]">/ {max}</span>
         </div>
       </div>
 
-      <div className="w-full h-2 bg-[#16141c] border border-[#2a2418] rounded-full overflow-hidden mb-4 relative">
+      <div className="w-full h-2 bg-[#0e0e0e] border border-[#2a2a2a] rounded-full overflow-hidden mb-4 relative">
         <div 
-          className="h-full bg-gradient-to-r from-[#8a6f2d] via-[#c3a35e] to-[#ffe28a] transition-all duration-1000 ease-out rounded-full shadow-[0_0_10px_rgba(195,163,94,0.5)]"
+          className="h-full bg-gradient-to-r from-[#8a6f2d] via-[#c5a059] to-[#ffe28a] transition-all duration-1000 ease-out rounded-full shadow-[0_0_10px_rgba(197,160,89,0.5)]"
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -1764,17 +1752,17 @@ const AnimatedStatBar: React.FC<{
       )}
 
       {description && (
-        <p className="text-sm text-[#b8b3a8] font-['Zen_Old_Mincho',serif] leading-relaxed mb-3">
+        <p className="text-sm text-[#bcbcbc] font-['Zen_Old_Mincho',serif] leading-relaxed mb-3">
           {description}
         </p>
       )}
 
       {unlocks && unlocks.length > 0 && (
-        <div className="pt-3 border-t border-[#2a2418]">
-          <span className="block text-[10px] font-mono text-[#8a857a] uppercase mb-1.5">Key Unlocks:</span>
+        <div className="pt-3 border-t border-[#2a2a2a]">
+          <span className="block text-[10px] font-mono text-[#9a9a9a] uppercase mb-1.5">Key Unlocks:</span>
           <div className="flex flex-wrap gap-1.5">
             {unlocks.map((ulk, idx) => (
-              <span key={idx} className="text-[11px] font-mono text-[#e6c278] bg-[#14121a] border border-[#2a2418] px-2 py-0.5">
+              <span key={idx} className="text-[11px] font-mono text-[#e6c278] bg-[#0b0b0b] border border-[#2a2a2a] px-2 py-0.5">
                 ✓ {ulk}
               </span>
             ))}
@@ -1805,19 +1793,19 @@ const VideoPlate: React.FC<SingleVideoPlateProps> = ({
   // the reference tab switcher all live in <MediaStage /> now.
   return (
     <FadeScaleIn className="my-6">
-      <div className="group relative bg-[#0a0a0d] border border-[#2a2418] hover:border-[#c3a35e] transition-all duration-300 transform hover:-translate-y-1 hover:scale-[1.01] overflow-hidden shadow-xl hover:shadow-[0_0_30px_rgba(195,163,94,0.22)] rounded-sm">
-        <div className="flex items-center justify-between bg-[#121116] px-4 py-2.5 border-b border-[#2a2418]">
+      <div className="group relative bg-[#080808] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 transform hover:-translate-y-1 hover:scale-[1.01] overflow-hidden shadow-xl hover:shadow-[0_0_30px_rgba(197,160,89,0.22)] rounded-sm">
+        <div className="flex items-center justify-between bg-[#0c0c0c] px-4 py-2.5 border-b border-[#2a2a2a]">
           <div className="flex items-center space-x-3">
-            <span className="bg-[#c3a35e] text-black text-xs font-bold px-2.5 py-0.5 uppercase tracking-wider font-['Cormorant_Upright',serif]">
+            <span className="bg-[#c5a059] text-black text-xs font-bold px-2.5 py-0.5 uppercase tracking-wider font-['Cormorant_Upright',serif]">
               {badge}
             </span>
             {inputTag && (
-              <span className="bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] text-xs font-mono px-2 py-0.5">
+              <span className="bg-[#101010] text-[#e6c278] border border-[#444444] text-xs font-mono px-2 py-0.5">
                 {inputTag}
               </span>
             )}
           </div>
-          <span className="text-[#8a857a] text-xs font-mono">{duration}</span>
+          <span className="text-[#9a9a9a] text-xs font-mono">{duration}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12">
@@ -1826,25 +1814,25 @@ const VideoPlate: React.FC<SingleVideoPlateProps> = ({
             posterSrc={posterSrc}
             videos={videos}
             variant="plate"
-            className="md:col-span-5 bg-[#121216] border-b md:border-b-0 md:border-r border-[#2a2418]"
+            className="md:col-span-5 bg-[#0e0e0e] border-b md:border-b-0 md:border-r border-[#2a2a2a]"
             background={
               <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:14px_14px] group-hover:opacity-30 transition-opacity" activeOpacity="opacity-15" />
             }
             overlays={({ embedded }) =>
               !embedded && (
-                <div className="absolute bottom-2 left-2 z-20 text-[10px] font-mono text-[#8a857a] uppercase tracking-widest bg-black/80 px-2 py-0.5 border border-[#2a2418] pointer-events-none">
+                <div className="absolute bottom-2 left-2 z-20 text-[10px] font-mono text-[#9a9a9a] uppercase tracking-widest bg-black/80 px-2 py-0.5 border border-[#2a2a2a] pointer-events-none">
                   Preview Reel
                 </div>
               )
             }
           />
 
-          <div className="md:col-span-7 p-5 flex flex-col justify-between bg-gradient-to-br from-[#0a0a0d] to-[#050505]">
+          <div className="md:col-span-7 p-5 flex flex-col justify-between bg-gradient-to-br from-[#080808] to-[#040404]">
             <div>
               <h5 className="text-xl font-['Gilda_Display',serif] text-[#e6c278] tracking-wide mb-2 group-hover:text-white transition-colors">
                 {title}
               </h5>
-              <p className="text-sm md:text-base text-[#b8b3a8] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4">
+              <p className="text-sm md:text-base text-[#bcbcbc] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4">
                 <TypewriterText text={description} delay={200} />
               </p>
             </div>
@@ -1852,7 +1840,7 @@ const VideoPlate: React.FC<SingleVideoPlateProps> = ({
             {properties && properties.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mb-3">
                 {properties.map((prop, idx) => (
-                  <span key={idx} className="text-[11px] font-mono text-[#e6c278] bg-[#14121a] border border-[#2a2418] px-2 py-0.5">
+                  <span key={idx} className="text-[11px] font-mono text-[#e6c278] bg-[#0b0b0b] border border-[#2a2a2a] px-2 py-0.5">
                     {prop}
                   </span>
                 ))}
@@ -1860,10 +1848,10 @@ const VideoPlate: React.FC<SingleVideoPlateProps> = ({
             )}
 
             {stats && stats.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-[#2a2418]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-[#2a2a2a]">
                 {stats.map((st, idx) => (
-                  <div key={idx} className="bg-[#100f14] p-2 border border-[#221e15]">
-                    <span className="block text-[10px] text-[#8a857a] uppercase font-['Cormorant_Upright',serif] tracking-wider">
+                  <div key={idx} className="bg-[#0a0a0a] p-2 border border-[#151515]">
+                    <span className="block text-[10px] text-[#9a9a9a] uppercase font-['Cormorant_Upright',serif] tracking-wider">
                       {st.label}
                     </span>
                     <span className="text-xs md:text-sm font-bold text-[#e6c278] font-mono">
@@ -1920,16 +1908,16 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
   
   const themeMap = {
     gold: {
-      containerHover: 'hover:border-[#c3a35e] hover:shadow-[0_0_35px_rgba(195,163,94,0.25)]',
-      badge: 'bg-[#c3a35e] text-black',
+      containerHover: 'hover:border-[#c5a059] hover:shadow-[0_0_35px_rgba(197,160,89,0.25)]',
+      badge: 'bg-[#c5a059] text-black',
       title: 'text-[#e6c278]',
-      tabActive: 'bg-[#1c1a24] text-[#e6c278] border-[#c3a35e] shadow-[0_0_10px_rgba(195,163,94,0.3)]',
-      tabHover: 'hover:border-[#3d3423]',
-      flash: 'shadow-[0_0_15px_3px_rgba(195,163,94,0.7),0_0_20px_5px_rgba(0,0,0,0.8)] border-[#c3a35e]',
+      tabActive: 'bg-[#101010] text-[#e6c278] border-[#c5a059] shadow-[0_0_10px_rgba(197,160,89,0.3)]',
+      tabHover: 'hover:border-[#444444]',
+      flash: 'shadow-[0_0_15px_3px_rgba(197,160,89,0.7),0_0_20px_5px_rgba(0,0,0,0.8)] border-[#c5a059]',
       radial: 'bg-[radial-gradient(#c3a35e_1px,transparent_1px)]',
-      playBtn: 'border-[#c3a35e] text-[#c3a35e] group-hover:bg-[#c3a35e] group-hover:text-black',
-      tag: 'bg-[#1c1a24] text-[#e6c278] border-[#3d3423]',
-      propTag: 'text-[#e6c278] border-[#3d3423] bg-[#14121a]',
+      playBtn: 'border-[#c5a059] text-[#c5a059] group-hover:bg-[#c5a059] group-hover:text-black',
+      tag: 'bg-[#101010] text-[#e6c278] border-[#444444]',
+      propTag: 'text-[#e6c278] border-[#444444] bg-[#0b0b0b]',
       stat: 'text-[#e6c278]'
     },
     red: {
@@ -1942,34 +1930,34 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
       radial: 'bg-[radial-gradient(#d40000_1px,transparent_1px)]',
       playBtn: 'border-[#d40000] text-[#d40000] group-hover:bg-[#d40000] group-hover:text-white',
       tag: 'bg-[#2a0000] text-[#d40000] border-[#d40000]/50',
-      propTag: 'text-[#d40000] border-[#d40000]/40 bg-[#14121a]',
+      propTag: 'text-[#d40000] border-[#d40000]/40 bg-[#0b0b0b]',
       stat: 'text-[#d40000]'
     },
     purple: {
-      containerHover: 'hover:border-[#c084fc] hover:shadow-[0_0_35px_rgba(192,132,252,0.25)]',
-      badge: 'bg-[#a855f7] text-white',
-      title: 'text-[#c084fc]',
-      tabActive: 'bg-[#260a3d] text-[#c084fc] border-[#a855f7] shadow-[0_0_12px_rgba(168,85,247,0.4)]',
-      tabHover: 'hover:border-[#a855f7]/50',
-      flash: 'shadow-[0_0_15px_3px_rgba(168,85,247,0.8),0_0_20px_5px_rgba(0,0,0,0.9)] border-[#a855f7]',
+      containerHover: 'hover:border-[#ececec] hover:shadow-[0_0_35px_rgba(255,255,255,0.25)]',
+      badge: 'bg-[#bdbdbd] text-white',
+      title: 'text-[#ececec]',
+      tabActive: 'bg-[#1c1c1c] text-[#ececec] border-[#bdbdbd] shadow-[0_0_12px_rgba(255,255,255,0.4)]',
+      tabHover: 'hover:border-[#bdbdbd]/50',
+      flash: 'shadow-[0_0_15px_3px_rgba(255,255,255,0.8),0_0_20px_5px_rgba(0,0,0,0.9)] border-[#bdbdbd]',
       radial: 'bg-[radial-gradient(#a855f7_1px,transparent_1px)]',
-      playBtn: 'border-[#c084fc] text-[#c084fc] group-hover:bg-[#a855f7] group-hover:text-white',
-      tag: 'bg-[#260a3d] text-[#c084fc] border-[#a855f7]/50',
-      propTag: 'text-[#c084fc] border-[#a855f7]/40 bg-[#160b24]',
-      stat: 'text-[#c084fc]'
+      playBtn: 'border-[#ececec] text-[#ececec] group-hover:bg-[#bdbdbd] group-hover:text-white',
+      tag: 'bg-[#1c1c1c] text-[#ececec] border-[#bdbdbd]/50',
+      propTag: 'text-[#ececec] border-[#bdbdbd]/40 bg-[#160b24]',
+      stat: 'text-[#ececec]'
     },
     cyan: {
-      containerHover: 'hover:border-[#38bdf8] hover:shadow-[0_0_35px_rgba(56,189,248,0.25)]',
-      badge: 'bg-[#0284c7] text-white',
-      title: 'text-[#38bdf8]',
-      tabActive: 'bg-[#032838] text-[#38bdf8] border-[#0284c7] shadow-[0_0_12px_rgba(2,132,199,0.4)]',
-      tabHover: 'hover:border-[#0284c7]/50',
-      flash: 'shadow-[0_0_15px_3px_rgba(2,132,199,0.8),0_0_20px_5px_rgba(0,0,0,0.9)] border-[#0284c7]',
+      containerHover: 'hover:border-[#f0d9a0] hover:shadow-[0_0_35px_rgba(230,194,120,0.25)]',
+      badge: 'bg-[#8a6f2d] text-white',
+      title: 'text-[#f0d9a0]',
+      tabActive: 'bg-[#0f0f0f] text-[#f0d9a0] border-[#8a6f2d] shadow-[0_0_12px_rgba(138,111,45,0.4)]',
+      tabHover: 'hover:border-[#8a6f2d]/50',
+      flash: 'shadow-[0_0_15px_3px_rgba(138,111,45,0.8),0_0_20px_5px_rgba(0,0,0,0.9)] border-[#8a6f2d]',
       radial: 'bg-[radial-gradient(#0284c7_1px,transparent_1px)]',
-      playBtn: 'border-[#38bdf8] text-[#38bdf8] group-hover:bg-[#0284c7] group-hover:text-white',
-      tag: 'bg-[#032838] text-[#38bdf8] border-[#0284c7]/50',
-      propTag: 'text-[#38bdf8] border-[#0284c7]/40 bg-[#071824]',
-      stat: 'text-[#38bdf8]'
+      playBtn: 'border-[#f0d9a0] text-[#f0d9a0] group-hover:bg-[#8a6f2d] group-hover:text-white',
+      tag: 'bg-[#0f0f0f] text-[#f0d9a0] border-[#8a6f2d]/50',
+      propTag: 'text-[#f0d9a0] border-[#8a6f2d]/40 bg-[#071824]',
+      stat: 'text-[#f0d9a0]'
     }
   };
 
@@ -1977,8 +1965,8 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
 
   return (
     <FadeScaleIn className="my-8">
-      <div className={`group relative bg-[#0a0a0d] border border-[#2a2418] transition-all duration-300 transform hover:-translate-y-1 shadow-2xl rounded-sm overflow-hidden ${theme.containerHover}`}>
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-[#121116] px-5 py-3 border-b border-[#2a2418] gap-2">
+      <div className={`group relative bg-[#080808] border border-[#2a2a2a] transition-all duration-300 transform hover:-translate-y-1 shadow-2xl rounded-sm overflow-hidden ${theme.containerHover}`}>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-[#0c0c0c] px-5 py-3 border-b border-[#2a2a2a] gap-2">
           <div className="flex items-center space-x-3">
             <span className={`text-xs font-bold px-2.5 py-0.5 uppercase tracking-wider font-['Cormorant_Upright',serif] ${theme.badge}`}>
               {activeOption.badge || "DEMO"}
@@ -1987,12 +1975,12 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
               {title}
             </span>
           </div>
-          <span className="text-[#8a857a] text-xs font-mono uppercase tracking-widest bg-black/60 px-2 py-1 border border-[#2a2418]">
+          <span className="text-[#9a9a9a] text-xs font-mono uppercase tracking-widest bg-black/60 px-2 py-1 border border-[#2a2a2a]">
             {sectionBadge}
           </span>
         </div>
 
-        <div className="bg-[#070709] border-b border-[#2a2418] p-2 flex flex-wrap gap-2">
+        <div className="bg-[#050505] border-b border-[#2a2a2a] p-2 flex flex-wrap gap-2">
           {options.map((opt) => (
             <button
               key={opt.id}
@@ -2000,7 +1988,7 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
               className={`relative px-3 py-1.5 text-xs font-['Cormorant_Upright',serif] font-bold uppercase tracking-wider transition-all duration-150 ease-out border ${
                 selectedId === opt.id
                   ? theme.tabActive
-                  : `bg-[#0e0d12] text-[#716c62] border-[#221e15] hover:text-[#a09a8e] ${theme.tabHover}`
+                  : `bg-[#0a0a0a] text-[#7c7c7c] border-[#151515] hover:text-[#a8a8a8] ${theme.tabHover}`
               } ${
                 flashId === opt.id
                   ? `scale-[1.03] bg-black text-white z-10 ${theme.flash}`
@@ -2019,11 +2007,11 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
             posterSrc={activeOption.posterSrc}
             videos={activeOption.videos}
             variant="plate"
-            className="md:col-span-5 bg-[#121216] border-b md:border-b-0 md:border-r border-[#2a2418]"
+            className="md:col-span-5 bg-[#0e0e0e] border-b md:border-b-0 md:border-r border-[#2a2a2a]"
             buttonClassName={`w-16 h-16 ${theme.playBtn}`}
             iconClassName="w-7 h-7"
             tabActiveClassName={theme.tabActive}
-            tabIdleClassName={`bg-[#0e0d12] text-[#716c62] border-[#221e15] hover:text-[#a09a8e] ${theme.tabHover}`}
+            tabIdleClassName={`bg-[#0a0a0a] text-[#7c7c7c] border-[#151515] hover:text-[#a8a8a8] ${theme.tabHover}`}
             background={
               <ScrollBackground className={`[background-size:14px_14px] group-hover:opacity-35 transition-opacity ${theme.radial}`} activeOpacity="opacity-20" />
             }
@@ -2033,7 +2021,7 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
                   <div className={`absolute top-2 left-2 z-20 text-[10px] font-mono px-2 py-0.5 border pointer-events-none ${theme.tag}`}>
                     {activeOption.duration}
                   </div>
-                  <div className="absolute bottom-2 left-2 z-20 text-[10px] font-mono text-[#8a857a] uppercase tracking-widest bg-black/80 px-2 py-0.5 border border-[#2a2418] pointer-events-none">
+                  <div className="absolute bottom-2 left-2 z-20 text-[10px] font-mono text-[#9a9a9a] uppercase tracking-widest bg-black/80 px-2 py-0.5 border border-[#2a2a2a] pointer-events-none">
                     Variant: {activeOption.label}
                   </div>
                 </>
@@ -2041,7 +2029,7 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
             }
           />
 
-          <div className="md:col-span-7 p-6 flex flex-col justify-between bg-gradient-to-br from-[#0a0a0d] to-[#050505]">
+          <div className="md:col-span-7 p-6 flex flex-col justify-between bg-gradient-to-br from-[#080808] to-[#040404]">
             <div>
               <div className="flex justify-between items-start mb-2">
                 <h5 className={`text-2xl font-['Gilda_Display',serif] ${theme.title}`}>
@@ -2053,12 +2041,12 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-base text-[#b8b3a8] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4 min-h-[60px]">
+              <p className="text-base text-[#bcbcbc] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4 min-h-[60px]">
                 <TypewriterText key={selectedId} text={activeOption.description} delay={200} />
               </p>
               {activeOption.properties && activeOption.properties.length > 0 && (
                 <div className="mb-4">
-                  <span className="block text-[10px] font-mono text-[#8a857a] uppercase mb-1">Move Properties:</span>
+                  <span className="block text-[10px] font-mono text-[#9a9a9a] uppercase mb-1">Move Properties:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {activeOption.properties.map((prop, idx) => (
                       <span key={idx} className={`text-xs font-mono px-2 py-0.5 border ${theme.propTag}`}>
@@ -2071,10 +2059,10 @@ const DynamicVideoPlate: React.FC<DynamicVideoPlateProps> = ({
             </div>
 
             {activeOption.stats && activeOption.stats.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-[#2a2418]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-[#2a2a2a]">
                 {activeOption.stats.map((st, idx) => (
-                  <div key={idx} className="bg-[#100f14] p-2 border border-[#221e15]">
-                    <span className="block text-[10px] text-[#8a857a] uppercase font-['Cormorant_Upright',serif] tracking-wider">
+                  <div key={idx} className="bg-[#0a0a0a] p-2 border border-[#151515]">
+                    <span className="block text-[10px] text-[#9a9a9a] uppercase font-['Cormorant_Upright',serif] tracking-wider">
                       {st.label}
                     </span>
                     <span className={`text-sm font-bold font-mono ${theme.stat}`}>
@@ -2105,29 +2093,29 @@ const StatusEffectCard: React.FC<StatusEffectCardProps> = ({
       border: "border-[#f21616] shadow-[0_0_15px_rgba(255,42,75,0.3)] hover:shadow-[0_0_30px_rgba(255,42,75,0.6)]",
       badge: "bg-[#38060c] text-[#f21616] border-[#f21616]",
       title: "text-[#f21616]",
-      gradient: "from-[#1a0508] to-[#0a0a0d]",
+      gradient: "from-[#1a0508] to-[#080808]",
       pulse: "bg-[#f21616]"
     },
     burn: {
       border: "border-[#ff7b00] shadow-[0_0_15px_rgba(255,123,0,0.3)] hover:shadow-[0_0_30px_rgba(255,123,0,0.6)]",
       badge: "bg-[#381a03] text-[#ffa048] border-[#ff7b00]",
       title: "text-[#ffa048]",
-      gradient: "from-[#1f0e02] to-[#0a0a0d]",
+      gradient: "from-[#1f0e02] to-[#080808]",
       pulse: "bg-[#ff7b00]"
     },
     poison: {
       border: "border-[#10b981] shadow-[0_0_15px_rgba(16,185,129,0.3)] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)]",
       badge: "bg-[#03291c] text-[#34d399] border-[#10b981]",
       title: "text-[#34d399]",
-      gradient: "from-[#021810] to-[#0a0a0d]",
+      gradient: "from-[#021810] to-[#080808]",
       pulse: "bg-[#10b981]"
     },
     wither: {
-      border: "border-[#a855f7] shadow-[0_0_15px_rgba(168,85,247,0.3)] hover:shadow-[0_0_30px_rgba(168,85,247,0.6)]",
-      badge: "bg-[#240a38] text-[#c084fc] border-[#a855f7]",
-      title: "text-[#c084fc]",
-      gradient: "from-[#140421] to-[#0a0a0d]",
-      pulse: "bg-[#a855f7]"
+      border: "border-[#bdbdbd] shadow-[0_0_15px_rgba(255,255,255,0.3)] hover:shadow-[0_0_30px_rgba(255,255,255,0.6)]",
+      badge: "bg-[#240a38] text-[#ececec] border-[#bdbdbd]",
+      title: "text-[#ececec]",
+      gradient: "from-[#140421] to-[#080808]",
+      pulse: "bg-[#bdbdbd]"
     }
   }[type];
   return (
@@ -2144,7 +2132,7 @@ const StatusEffectCard: React.FC<StatusEffectCardProps> = ({
           </span>
           <div className="flex items-center space-x-2">
             <span className={`w-2 h-2 rounded-full ${styles.pulse} animate-ping`} />
-            <span className="text-xs font-mono text-[#8a857a]">{duration}</span>
+            <span className="text-xs font-mono text-[#9a9a9a]">{duration}</span>
           </div>
         </div>
 
@@ -2152,12 +2140,12 @@ const StatusEffectCard: React.FC<StatusEffectCardProps> = ({
           <h4 className={`text-2xl font-['Gilda_Display',serif] ${styles.title} mb-2 tracking-wide`}>
             {title}
           </h4>
-          <p className="text-sm text-[#b8b3a8] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4">
+          <p className="text-sm text-[#bcbcbc] font-['Zen_Old_Mincho',serif] leading-relaxed mb-4">
             <TypewriterText text={description} delay={300} speed={10} />
           </p>
         </div>
 
-        <div className="pt-3 border-t border-white/10 text-xs font-mono text-[#8a857a] flex justify-between items-center">
+        <div className="pt-3 border-t border-white/10 text-xs font-mono text-[#9a9a9a] flex justify-between items-center">
           <span>DEBUFF</span>
           <span className="text-white font-bold">{stats}</span>
         </div>
@@ -2170,82 +2158,36 @@ const StatusEffectCard: React.FC<StatusEffectCardProps> = ({
 // HEADER & FOOTER COMPONENTS
 // ============================================================================
 
-const SiteHeader: React.FC = () => {
-  return (
-    <header className="max-w-7xl mx-auto mb-4 relative border-b border-[#2a2418]">
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" />
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-4 px-6 border-b border-[#1c1912] bg-[#0a0a0d]">
-        <div className="flex items-center space-x-3">
-          <span className="w-3 h-3 bg-[#c3a35e] rotate-45 shadow-[0_0_15px_#c3a35e] animate-pulse" />
-          <span className="font-['Cormorant_Upright',serif] text-xl font-bold uppercase tracking-widest text-[#e6c278]">
-            Codex Registry // Vol. I
-          </span>
-        </div>
-        <div className="flex items-center space-x-6 text-xs font-mono text-[#8a857a]">
-          <span>SYSTEM VERSION: 1.0.0</span>
-          <span>STATUS: ACTIVE COMBAT</span>
-          <span className="text-[#c3a35e]">PHASE ZER0 INTERACTIVE</span>
-        </div>
-      </div>
-      
-      <div className="relative overflow-hidden bg-[#000000]">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" />
-        <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" activeOpacity="opacity-[0.09]" />
-
-        <div className="relative mx-auto max-w-7xl px-6 pb-8 pt-12 md:px-10">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="mb-4 flex items-center gap-3">
-                <span className="h-px w-8 bg-[#c3a35e]" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.4em] text-[#e6c278]">
-                  Official Gameplay Unabridgment
-                </span>
-              </div>
-
-              <FadeScaleIn delay={100}>
-                <h1 className="font-[var(--font-gloock)] text-5xl uppercase tracking-tight text-white md:text-7xl">
-                  Game{" "}
-                  <span className="text-[#c3a35e]">
-                    Mechanics
-                  </span>
-                </h1>
-              </FadeScaleIn>
-
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#8a857a] md:text-base">
-                <TypewriterText text="Master the intricacies of Combat, Movement, Stand Combat, Progression Paths, and advanced mechanics in this complete tactical manual." delay={200} />
-              </p>
-            </div>
-
-            <FadeScaleIn delay={250}>
-              <div className="border border-[#2a2418] bg-[#0b0b0d] p-5 lg:min-w-[270px]">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center border border-[#3d3423] bg-[#121116]">
-                    <span className="text-xl text-[#c3a35e] animate-pulse shadow-[0_0_10px_#c3a35e]">♢</span>
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[9px] uppercase tracking-widest text-[#8a857a]">
-                      Current Patch
-                    </span>
-                    <strong className="font-mono text-sm text-white">
-                      v1.00.0 — Combat Systems & Mechanics
-                    </strong>
-                  </div>
-                </div>
-              </div>
-            </FadeScaleIn>
-          </div>
-        </div>
-      </div>
-    </header>
-  );
+// Same section divider the Abilities registry uses between Parts: line, slanted plate, line.
+const SECTION_LABELS: Record<MainTab, string> = {
+  overview: 'Overview',
+  'core-mechanics': 'Core Mechanics',
+  progression: 'Character Progression',
 };
+const SectionRule: React.FC<{ label: string }> = ({ label }) => (
+  <div className="bb-rule">
+    <span>{label}</span>
+  </div>
+);
+
+const SiteHeader: React.FC = () => (
+  <MangaHeader
+    kicker="Official Gameplay Unabridgment"
+    title="Game"
+    accent="Mechanics"
+    blurb="Master the intricacies of Combat, Movement, Stand Combat, Progression Paths, and advanced mechanics in this complete tactical manual."
+    katakana="戦闘"
+    patch="v1.00.0 — Combat Systems & Mechanics"
+    wheel={[0.8, 0.95, 0.6, 0.7, 0.85, 0.75]}
+  />
+);
 
 const SiteFooter: React.FC = () => {
   return (
-    <footer className="max-w-7xl mx-auto mt-20 pt-8 pb-12 border-t border-[#2a2418] bg-[#050505] text-[#8a857a] text-xs font-mono">
+    <footer className="max-w-7xl mx-auto mt-20 pt-8 pb-12 border-t border-[#2a2a2a] bg-[#040404] text-[#9a9a9a] text-xs font-mono">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 px-4 md:px-10">
         <div className="flex items-center space-x-3">
-          <span className="w-2.5 h-2.5 bg-[#c3a35e] rotate-45 shadow-[0_0_15px_#c3a35e] animate-pulse" />
+          <span className="w-2.5 h-2.5 bg-[#c5a059] rotate-45 shadow-[0_0_15px_#c5a059] animate-pulse" />
           <span className="font-['Cormorant_Upright',serif] text-base font-bold uppercase tracking-widest text-[#e6c278]">
             Beyond Bizarre // Codex Registry
           </span>
@@ -2253,7 +2195,7 @@ const SiteFooter: React.FC = () => {
         <div className="flex items-center space-x-6">
           <span>SYSTEM ARCHIVE: VOL. I</span>
           <span>STATUS: SECURE</span>
-          <span className="text-[#e3e3e3]">PHASE ZER0 INTERACTIVE</span>
+          <span className="text-[#e6e6e6]">PHASE ZER0 INTERACTIVE</span>
         </div>
       </div>
     </footer>
@@ -2340,13 +2282,13 @@ export default function GameGuide() {
 
   // Navigation Bar
   const MainNav = () => (
-    <nav id="tab-navigation" className="scroll-mt-24 flex space-x-2 sm:space-x-4 mb-10 overflow-x-auto pb-2 border-b border-[#2a2418] pt-2 justify-center max-w-7xl mx-auto z-20 relative">
+    <nav id="tab-navigation" className="scroll-mt-24 flex space-x-2 sm:space-x-4 mb-10 overflow-x-auto pb-2 border-b border-[#2a2a2a] pt-2 justify-center max-w-7xl mx-auto z-20 relative">
       <button
         onClick={() => setActiveTab('overview')}
-        className={`flex items-center space-x-2 px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap transition-all border ${
+        className={`flex items-center space-x-2 bb-tab px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap ${
           activeTab === 'overview'
-            ? 'bg-[#1c1810] text-[#e6c278] border-[#c3a35e] shadow-[0_0_15px_rgba(195,163,94,0.15)]'
-            : 'bg-[#09090c] text-[#8a8578] border-[#1e1b24] hover:text-[#c7c2b5] hover:border-[#3d3322]'
+            ? 'bb-tab-on'
+            : 'bb-tab-off'
         }`}
       >
         <Info className="w-4 h-4" />
@@ -2355,10 +2297,10 @@ export default function GameGuide() {
 
       <button
         onClick={() => setActiveTab('core-mechanics')}
-        className={`flex items-center space-x-2 px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap transition-all border ${
+        className={`flex items-center space-x-2 bb-tab px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap ${
           activeTab === 'core-mechanics'
-            ? 'bg-[#1c1810] text-[#e6c278] border-[#c3a35e] shadow-[0_0_15px_rgba(195,163,94,0.15)]'
-            : 'bg-[#09090c] text-[#8a8578] border-[#1e1b24] hover:text-[#c7c2b5] hover:border-[#3d3322]'
+            ? 'bb-tab-on'
+            : 'bb-tab-off'
         }`}
       >
         <BookOpen className="w-4 h-4" />
@@ -2367,10 +2309,10 @@ export default function GameGuide() {
 
       <button
         onClick={() => setActiveTab('progression')}
-        className={`flex items-center space-x-2 px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap transition-all border ${
+        className={`flex items-center space-x-2 bb-tab px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap ${
           activeTab === 'progression'
-            ? 'bg-[#1c1810] text-[#e6c278] border-[#c3a35e] shadow-[0_0_15px_rgba(195,163,94,0.15)]'
-            : 'bg-[#09090c] text-[#8a8578] border-[#1e1b24] hover:text-[#c7c2b5] hover:border-[#3d3322]'
+            ? 'bb-tab-on'
+            : 'bb-tab-off'
         }`}
       >
         <TrendingUp className="w-4 h-4" />
@@ -2380,12 +2322,15 @@ export default function GameGuide() {
   );
   
   return (
-    <div className="min-h-screen bg-[#050505] text-[#e0ded8] font-['Zen_Old_Mincho',serif] selection:bg-[#c3a35e] selection:text-black p-4 md:p-10 relative overflow-hidden">
-      <ScrollBackground className="top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[600px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#322714]/30 via-[#050505]/95 to-transparent pointer-events-none -z-10" activeOpacity="opacity-100" />
+    <div className="bb-skin min-h-screen text-[#e0ded8] font-['Zen_Old_Mincho',serif] selection:bg-[#c5a059] selection:text-black px-4 pb-10 pt-20 md:px-10 md:pb-16 md:pt-24 relative overflow-hidden">
+      <MangaBackdrop />
+      <FloatingPanels3D lite count={5} />
+      <SfxBurst trigger={`${activeTab}-${activeSubTab}`} />
 
       {/* Global Header */}
       <SiteHeader />
-      <MainNav />
+      {MainNav()}
+      <SectionRule label={SECTION_LABELS[activeTab]} />
 
       {/* Main Container */}
       <main className="max-w-6xl mx-auto">
@@ -2399,22 +2344,22 @@ export default function GameGuide() {
             <CodexBox 
               title="Revolutionizing Combat: Welcome"
               badge="SYSTEM MANUAL"
-              accentColor="border-l-4 border-l-[#c3a35e] border-[#2a2418]"
+              accentColor="border-l-4 border-l-[#c5a059] border-[#2a2a2a]"
             >
-              <p className="text-sm sm:text-base text-[#c7c2b5] leading-relaxed mb-6">
+              <p className="text-sm sm:text-base text-[#d4d4d4] leading-relaxed mb-6">
                  Beyond Bizarre is an action-driven fighting experience built around precision movement, frame-perfect timing, and use of your abilities. Whether you are engaging in high-stakes PvP duels or mastering world encounters, understanding the foundational mechanics is key to power!
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-[#1e1a12] pt-6">
-                <div className="p-3 bg-[#0d0c10] border border-[#1e1b24]">
-                  <div className="text-xs text-[#8a8578] uppercase">Combat Genre</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-[#171a1f] pt-6">
+                <div className="p-3 bg-[#0a0a0a] border border-[#111111]">
+                  <div className="text-xs text-[#9a9a9a] uppercase">Combat Genre</div>
                   <div className="text-sm font-bold text-[#e6c278]">Action Fighter / RPG</div>
                 </div>
-                <div className="p-3 bg-[#0d0c10] border border-[#1e1b24]">
-                  <div className="text-xs text-[#8a8578] uppercase">Controls</div>
+                <div className="p-3 bg-[#0a0a0a] border border-[#111111]">
+                  <div className="text-xs text-[#9a9a9a] uppercase">Controls</div>
                   <div className="text-sm font-bold text-[#e6c278]">Keyboard / Controller</div>
                 </div>
-                <div className="p-3 bg-[#0d0c10] border border-[#1e1b24]">
-                  <div className="text-xs text-[#8a8578] uppercase">Combat Style</div>
+                <div className="p-3 bg-[#0a0a0a] border border-[#111111]">
+                  <div className="text-xs text-[#9a9a9a] uppercase">Combat Style</div>
                   <div className="text-sm font-bold text-[#e6c278]">Fast-Paced, Multi Layer Complexity</div>
                 </div>
               </div>
@@ -2438,12 +2383,12 @@ export default function GameGuide() {
                 <CodexBox 
                   title="Prioritized Offense" 
                   badge="COMBAT" 
-                  accentColor="border-[#2a2418] hover:border-[#e0281f]"
+                  accentColor="border-[#2a2a2a] hover:border-[#e0281f]"
                 >
-                  <div className="w-10 h-10 bg-[#14121a] border border-[#3d3322] flex items-center justify-center mb-4">
+                  <div className="w-10 h-10 bg-[#0b0b0b] border border-[#444444] flex items-center justify-center mb-4">
                     <Swords className="w-5 h-5 text-[#e0281f]" />
                   </div>
-                  <p className="text-xs text-[#8a8578] leading-relaxed">
+                  <p className="text-xs text-[#9a9a9a] leading-relaxed">
                     Light strikes, heavy attacks, and special defensive and offensive moves with tight timing windows. Utilize cancel tech to extend strings or stay safe on block and dominate foes.
                   </p>
                 </CodexBox>
@@ -2463,12 +2408,12 @@ export default function GameGuide() {
                 <CodexBox 
                   title="Dynamic Movement" 
                   badge="MOBILITY" 
-                  accentColor="border-[#2a2418] hover:border-[#3879fc]"
+                  accentColor="border-[#2a2a2a] hover:border-[#d8d8d8]"
                 >
-                  <div className="w-10 h-10 bg-[#14121a] border border-[#3d3322] flex items-center justify-center mb-4">
-                    <Activity className="w-5 h-5 text-[#3879fc]" />
+                  <div className="w-10 h-10 bg-[#0b0b0b] border border-[#444444] flex items-center justify-center mb-4">
+                    <Activity className="w-5 h-5 text-[#d8d8d8]" />
                   </div>
-                  <p className="text-xs text-[#8a8578] leading-relaxed">
+                  <p className="text-xs text-[#9a9a9a] leading-relaxed">
                     Master movement, directional dashes, parkour, jumps and special moves to show off your agility and speed to traverse not just around the world, but the battlefeild too.
                   </p>
                 </CodexBox>
@@ -2488,12 +2433,12 @@ export default function GameGuide() {
                 <CodexBox 
                   title="Stand Abilities" 
                   badge="STANDS" 
-                  accentColor="border-[#2a2418] hover:border-[#b367fa]"
+                  accentColor="border-[#2a2a2a] hover:border-[#cfcfcf]"
                 >
-                  <div className="w-10 h-10 bg-[#14121a] border border-[#3d3322] flex items-center justify-center mb-4">
-                    <Sparkles className="w-5 h-5 text-[#b367fa]" />
+                  <div className="w-10 h-10 bg-[#0b0b0b] border border-[#444444] flex items-center justify-center mb-4">
+                    <Sparkles className="w-5 h-5 text-[#cfcfcf]" />
                   </div>
-                  <p className="text-xs text-[#8a8578] leading-relaxed">
+                  <p className="text-xs text-[#9a9a9a] leading-relaxed">
                     Manifest your stand ability, giving you access to a new moves and abilities that make you feel powerful, agile, and give access to supernatural abilities!
                   </p>
                 </CodexBox>
@@ -2515,18 +2460,18 @@ export default function GameGuide() {
                     <FadeScaleIn className="w-full md:w-1/3" delay={100}>
                         <button
                         onClick={() => setActiveSubTab('combat')}
-                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#121116] to-[#070709] ${
+                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#0c0c0c] to-[#050505] ${
                             activeSubTab === 'combat'
-                            ? 'border-[#c3a35e] shadow-[0_0_25px_rgba(195,163,94,0.35)] -translate-y-1'
-                            : 'border-[#2a2418] hover:border-[#615c52] hover:-translate-y-0.5'
+                            ? 'border-[#c5a059] shadow-[0_0_25px_rgba(197,160,89,0.35)] -translate-y-1'
+                            : 'border-[#2a2a2a] hover:border-[#585858] hover:-translate-y-0.5'
                         }`}
                         >
                         <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:12px_12px]" activeOpacity="opacity-10" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/40 to-transparent flex items-center justify-center p-4">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#040404] via-black/40 to-transparent flex items-center justify-center p-4">
                             <span className={`flex items-center gap-3 font-['Cormorant_Upright',serif] text-xl md:text-2xl font-bold uppercase tracking-widest whitespace-nowrap transition-colors duration-300 ${
                             activeSubTab === 'combat' 
                                 ? 'text-[#e6c278] drop-shadow-[0_0_12px_rgba(230,194,120,0.9)]' 
-                                : 'text-[#8a857a] group-hover:text-[#e0ded8]'
+                                : 'text-[#9a9a9a] group-hover:text-[#e0ded8]'
                             }`}>
                             <Swords className="w-5 h-5 md:w-6 md:h-6" />
                             <span>Combat</span>
@@ -2540,18 +2485,18 @@ export default function GameGuide() {
                     <FadeScaleIn className="w-full md:w-1/3" delay={200}>
                         <button
                         onClick={() => setActiveSubTab('mobility')}
-                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#121116] to-[#070709] ${
+                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#0c0c0c] to-[#050505] ${
                             activeSubTab === 'mobility'
-                            ? 'border-[#c3a35e] shadow-[0_0_25px_rgba(195,163,94,0.35)] -translate-y-1'
-                            : 'border-[#2a2418] hover:border-[#615c52] hover:-translate-y-0.5'
+                            ? 'border-[#c5a059] shadow-[0_0_25px_rgba(197,160,89,0.35)] -translate-y-1'
+                            : 'border-[#2a2a2a] hover:border-[#585858] hover:-translate-y-0.5'
                         }`}
                         >
                         <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:12px_12px]" activeOpacity="opacity-10" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/40 to-transparent flex items-center justify-center p-4">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#040404] via-black/40 to-transparent flex items-center justify-center p-4">
                             <span className={`flex items-center gap-3 font-['Cormorant_Upright',serif] text-xl md:text-2xl font-bold uppercase tracking-widest transition-colors duration-300 ${
                             activeSubTab === 'mobility' 
                                 ? 'text-[#e6c278] drop-shadow-[0_0_12px_rgba(230,194,120,0.9)]' 
-                                : 'text-[#8a857a] group-hover:text-[#e0ded8]'
+                                : 'text-[#9a9a9a] group-hover:text-[#e0ded8]'
                             }`}>
                             <Activity className="w-5 h-5 md:w-6 md:h-6" />
                             <span>Mobility</span>
@@ -2565,18 +2510,18 @@ export default function GameGuide() {
                     <FadeScaleIn className="w-full md:w-1/3" delay={300}>
                         <button
                         onClick={() => setActiveSubTab('stand-combat')}
-                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#16111f] to-[#070709] ${
+                        className={`relative group overflow-hidden rounded-sm border transition-all duration-500 w-full h-20 md:h-16 shadow-lg bg-gradient-to-br from-[#16111f] to-[#050505] ${
                             activeSubTab === 'stand-combat'
-                            ? 'border-[#c3a35e] shadow-[0_0_25px_rgba(195,163,94,0.35)] -translate-y-1'
-                            : 'border-[#2a2418] hover:border-[#615c52] hover:-translate-y-0.5'
+                            ? 'border-[#c5a059] shadow-[0_0_25px_rgba(197,160,89,0.35)] -translate-y-1'
+                            : 'border-[#2a2a2a] hover:border-[#585858] hover:-translate-y-0.5'
                         }`}
                         >
                         <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:12px_12px]" activeOpacity="opacity-15" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-black/60 to-[#120a1f]/30 flex items-center justify-center p-4 z-20">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#040404] via-black/60 to-[#120a1f]/30 flex items-center justify-center p-4 z-20">
                             <span className={`flex items-center gap-3 font-['Cormorant_Upright',serif] text-xl md:text-2xl font-bold uppercase tracking-widest transition-colors duration-300 ${
                             activeSubTab === 'stand-combat' 
                                 ? 'text-[#e6c278] drop-shadow-[0_0_12px_rgba(230,194,120,0.9)]' 
-                                : 'text-[#8a857a] group-hover:text-[#e0ded8]'
+                                : 'text-[#9a9a9a] group-hover:text-[#e0ded8]'
                             }`}>
                             <Sparkles className="w-5 h-5 md:w-6 md:h-6" />
                             <span>Stand Combat</span>
@@ -2594,32 +2539,32 @@ export default function GameGuide() {
                         <CodexBox 
                           title="Mind Over Matter"
                           badge="COMBAT OVERVIEW"
-                          accentColor="border-l-4 border-l-[#c3a35e] border-[#2a2418]"
+                          accentColor="border-l-4 border-l-[#c5a059] border-[#2a2a2a]"
                         >
-                          <p className="text-[#c7c2b5] leading-relaxed text-lg md:text-xl">
+                          <p className="text-[#d4d4d4] leading-relaxed text-lg md:text-xl">
                             <TypewriterText text="In this game, you have to utilize a series of Skill, Strategy and Style to overcome opponents, so make sure you know exactly how to utilize and take advantage of your strengths and defend your weak points to become a master at combat. The base combat was designed to help new players learn the semi-complex nature of the games combat, and experienced players to compliment their combos. As stated before, you are rewarded for Precision, not mindless Pressure, Style, not Spam, and Skills, not Slop." delay={200} />
                           </p>
                         </CodexBox>
         
                         <div>
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase mb-6 border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase mb-6 border-b border-[#2a2a2a] pb-3">
                               Core Combat Pillars
                             </h3>
                           </FadeScaleIn>
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <CodexBox title="1. Precision & Raw Power" badge="OFFENSE">
-                              <p className="text-base text-[#9a9488] leading-relaxed">
+                              <p className="text-base text-[#a0a0a0] leading-relaxed">
                                 <TypewriterText text="Victory is dictated by calculated decision-making rather than stat checks. Every swing has weight, giving your strikes and moves untold power." delay={200} />
                               </p>
                             </CodexBox>
                             <CodexBox title="2. Momentum & Combat Style" badge="MOVEMENT">
-                              <p className="text-base text-[#9a9488] leading-relaxed">
+                              <p className="text-base text-[#a0a0a0] leading-relaxed">
                                 <TypewriterText text="Custom combo creativity and fluid movement branching build Heat, empowering your Stand abilities and triggering high-damage Overdrive combat states." delay={300} />
                               </p>
                             </CodexBox>
                             <CodexBox title="3. Endurance & Adaptability" badge="DEFENSE">
-                              <p className="text-base text-[#9a9488] leading-relaxed">
+                              <p className="text-base text-[#a0a0a0] leading-relaxed">
                                 <TypewriterText text="A suite of active defensive options—Parries, Evasive Dodges, and Tech Recoveries—ensures no single offensive meta or infinite string can ever dominate a fight." delay={400} />
                               </p>
                             </CodexBox>
@@ -2628,27 +2573,27 @@ export default function GameGuide() {
         
                         <div className="space-y-10">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">
                               Universal Offense Framework
                             </h3>
                           </FadeScaleIn>
         
                           <CodexBox title="1. Light Strike (LMB / M1)" badge="BASIC OFFENSE">
-                            <p className="text-base md:text-lg text-[#c7c2b5] leading-relaxed mb-6">
+                            <p className="text-base md:text-lg text-[#d4d4d4] leading-relaxed mb-6">
                               <TypewriterText text="Light Strikes form the backbone of neutral interactions, pressure strings, and combo extension. They are designed to feel swift, smooth yet simple, enforcing movement decay to eliminate infinite run-and-strike spamming." delay={200} />
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-base my-4">
                               <CodexBox title="5-Hit Base String">
-                                <p className="text-sm text-[#c7c2b5]"><TypewriterText text="Fluid strike sequence featuring bespoke martial animations for every active Stand, Weapon, or Fighting Style archetype. The 5th strike deals +50% bonus damage and delivers a 35-stud knockback, resetting neutral." /></p>
+                                <p className="text-sm text-[#d4d4d4]"><TypewriterText text="Fluid strike sequence featuring bespoke martial animations for every active Stand, Weapon, or Fighting Style archetype. The 5th strike deals +50% bonus damage and delivers a 35-stud knockback, resetting neutral." /></p>
                               </CodexBox>
                               <CodexBox title="Pacing & Velocity Decay">
-                                <p className="text-sm text-[#c7c2b5]"><TypewriterText text="Each M1 swing moves you slightly forward, additionally, with your aerial M1's and your slowed momentum during M1's, this eliminates the classic bunny-hop most Jojo games feature and enforces spacing discipline and correct timing." /></p>
+                                <p className="text-sm text-[#d4d4d4]"><TypewriterText text="Each M1 swing moves you slightly forward, additionally, with your aerial M1's and your slowed momentum during M1's, this eliminates the classic bunny-hop most Jojo games feature and enforces spacing discipline and correct timing." /></p>
                               </CodexBox>
                               <CodexBox title="Hitstun Decay Curve">
-                                <p className="text-sm text-[#c7c2b5]"><TypewriterText text="Base hitstun reduces by 5% on each subsequent connection within a single combo string, preventing inescapable infinite loops and annoying M1 resets." /></p>
+                                <p className="text-sm text-[#d4d4d4]"><TypewriterText text="Base hitstun reduces by 5% on each subsequent connection within a single combo string, preventing inescapable infinite loops and annoying M1 resets." /></p>
                               </CodexBox>
                               <CodexBox title="Non-Stun Based Combat">
-                                <p className="text-sm text-[#c7c2b5]"><TypewriterText text="M1's are Semi-True, and with the hit-stun decay, your M1's are meant to be poking tools rather than main combo starters like in battleground games." /></p>
+                                <p className="text-sm text-[#d4d4d4]"><TypewriterText text="M1's are Semi-True, and with the hit-stun decay, your M1's are meant to be poking tools rather than main combo starters like in battleground games." /></p>
                               </CodexBox>
                             </div>
         
@@ -2671,7 +2616,7 @@ export default function GameGuide() {
         
                           <div id="m1-variants" className="scroll-mt-24">
                           <CodexBox title="M1 Chain Rules & Variants" badge="LIGHT STRIKE+">
-                            <ul className="list-disc list-inside space-y-2 text-base text-[#c7c2b5] mb-6">
+                            <ul className="list-disc list-inside space-y-2 text-base text-[#d4d4d4] mb-6">
                               <li>Medium-high paced, similar to Devil May Cry Combo A and Dragon Ball: Sparking! ZERO, with smooth transitions between each M1.</li>
                               <li><strong className="text-[#e6c278]">Directional:</strong> your WASD keys change the direction of your M1s, unlike games like YBA or USG where you can use bunny hop M1s.</li>
                               <li>You can move forward during M1s, and the 1st M1 is a more dash-like strike that auto-stops to a target within range.</li>
@@ -2691,10 +2636,10 @@ export default function GameGuide() {
                           <div id="heavy-strike" className="scroll-mt-24">
                           <CodexBox title="2. Heavy Strike (MMB / M2)" badge="HEAVY SYSTEM">
                             <div className="mb-6">
-                              <span className="inline-block text-xs font-['Cormorant_Upright',serif] text-[#e6c278] tracking-widest uppercase font-bold bg-[#14121a] px-4 py-2 border border-[#2a2418] mb-4">
+                              <span className="inline-block text-xs font-['Cormorant_Upright',serif] text-[#e6c278] tracking-widest uppercase font-bold bg-[#0b0b0b] px-4 py-2 border border-[#2a2a2a] mb-4">
                                 Cost: 15 Heat | Cooldown: 5.0 Seconds
                               </span>
-                              <p className="text-base md:text-lg text-[#c7c2b5] leading-relaxed">
+                              <p className="text-base md:text-lg text-[#d4d4d4] leading-relaxed">
                                 <TypewriterText text="Heavy Strikes, or M2's, are meant to be the most versatile move in your kit. For stand off or specs, this move acts as a heavy punch that knocks away people slightly into the air with soft ragdoll. This also does twice your M1 damage and you slightly move forward. However, it will act as a special move that works with the stand's kit, whether it be a grab, counter, stun move, or combo ender of the sorts. Stands, however, have a specialized M2. Use the interactive switcher below to preview all variations:" delay={200} />
                               </p>
                             </div>
@@ -2711,39 +2656,39 @@ export default function GameGuide() {
         
                         <div className="space-y-8">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">
                               Guard (F)
                             </h3>
                           </FadeScaleIn>
                           <CodexBox title="Defensive Stance Framework" badge="DEFENSIVE SYSTEM">
-                            <p className="text-base md:text-lg text-[#c7c2b5] leading-relaxed mb-6">
+                            <p className="text-base md:text-lg text-[#d4d4d4] leading-relaxed mb-6">
                               <TypewriterText text="Your Guard/Block system is your main defense tool that puts the user in a defensive stance. In this state they cannot move, but are impervious to many attacks. However, users must be smart when using this as there are viable counters and ways for opponents to use your blocking stance to their advantage. It is a quite simple mechanic once you get the gist of it." delay={200} />
                             </p>
         
-                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6" id="guard-endurance">
+                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6" id="guard-endurance">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">Guard Endurance</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="The guard endurance is simple, you have a bar that is used to see your guard endurance's health. This automatically recharges while you are outside of your guard stance." /></p>
-                              <ul className="list-disc list-inside space-y-2 text-base text-[#c7c2b5]">
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="The guard endurance is simple, you have a bar that is used to see your guard endurance's health. This automatically recharges while you are outside of your guard stance." /></p>
+                              <ul className="list-disc list-inside space-y-2 text-base text-[#d4d4d4]">
                                 <li>Blocking attacks will 'wear down' that endurance bar, and upon complete depletion you are <strong className="text-[#e6c278]">Guard Broken</strong>.</li>
                                 <li>Blocking without receiving any attacks after 4 seconds will cause that bar to slowly deplete with <strong className="text-[#e6c278]">Guard Decay</strong>.</li>
                                 <li>Upon using moves such as <strong className="text-[#e6c278]">Perfect Guard</strong>, <strong className="text-[#e6c278]">Reflective Guard</strong> and <strong className="text-[#e6c278]">Evasive Guard</strong> you can recharge the bar.</li>
                                 <li>Blocking 3 times instantly, or within a short timeframe, triggers <strong className="text-[#e6c278]">Jitter Guard Exhaustion</strong>: the 3rd block has a slowed end-lag and a 4 second cooldown.</li>
                               </ul>
-                              <p className="text-base text-[#c7c2b5]">
+                              <p className="text-base text-[#d4d4d4]">
                                 <TypewriterText text="Should your block bar be full, it can overlap, storing as a golden charged bar. Once filled, this can be used as extra guard points as well, however this is used for something even greater!" />
                               </p>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 text-base">
                                 <CodexBox title="(BREAK) Guard Break">
-                                  <p className="text-sm text-[#c7c2b5]"><TypewriterText text="The result of your guard bar depleting after either defending a move too strong for your defense, or defending more moves than you can endure. Stun time: 2.5 – 3s. Places offender in Perception Zone." /></p>
+                                  <p className="text-sm text-[#d4d4d4]"><TypewriterText text="The result of your guard bar depleting after either defending a move too strong for your defense, or defending more moves than you can endure. Stun time: 2.5 – 3s. Places offender in Perception Zone." /></p>
                                 </CodexBox>
                                 <CodexBox title="(DECAY) Guard Decay">
-                                  <p className="text-sm text-[#c7c2b5]"><TypewriterText text="The result of staying in blocking stance for too long without incoming attacks, over-decaying the bar. Stun time: 1.5 – 2s." /></p>
+                                  <p className="text-sm text-[#d4d4d4]"><TypewriterText text="The result of staying in blocking stance for too long without incoming attacks, over-decaying the bar. Stun time: 1.5 – 2s." /></p>
                                 </CodexBox>
                                 <CodexBox title="(EXHAUST) Jitter Guard Exhaustion">
-                                  <p className="text-sm text-[#c7c2b5]"><TypewriterText text="Blocking 3 times instantly, or within a short timeframe, causes Jitter Guard Exhaustion: the 3rd block has a slowed end-lag and a 4 second cooldown. This stops you from spam-clicking your Guard key." /></p>
+                                  <p className="text-sm text-[#d4d4d4]"><TypewriterText text="Blocking 3 times instantly, or within a short timeframe, causes Jitter Guard Exhaustion: the 3rd block has a slowed end-lag and a 4 second cooldown. This stops you from spam-clicking your Guard key." /></p>
                                 </CodexBox>
                                 <CodexBox title="(FEINT) Feinting">
-                                  <p className="text-sm text-[#c7c2b5]"><TypewriterText text="Pressing your Guard key (F) during a move's windup effectively feints the move. This only applies to your base combat moves unless a stand or spec has the trait to use it." /></p>
+                                  <p className="text-sm text-[#d4d4d4]"><TypewriterText text="Pressing your Guard key (F) during a move's windup effectively feints the move. This only applies to your base combat moves unless a stand or spec has the trait to use it." /></p>
                                 </CodexBox>
                               </div>
                               <VideoPlate 
@@ -2762,10 +2707,10 @@ export default function GameGuide() {
                               />
                             </div>
         
-                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6" id="perfect-guard">
+                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6" id="perfect-guard">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">Perfect Guard / Parry</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Performed up to 0.2s before a parriable attack. Perfect Guards reward a player by stunning the victim in a state known as Perception Zone. This stun lasts 3 seconds, allowing you to freely attack your enemy. Perfect Guards also push the player back while the enemy stays in place." delay={100} /></p>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="There are 2 types of parries: Light Parries and Heavy Parries. Light Parries push you back a little, whereas heavy parries push you back a lot while giving more stun in return." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Performed up to 0.2s before a parriable attack. Perfect Guards reward a player by stunning the victim in a state known as Perception Zone. This stun lasts 3 seconds, allowing you to freely attack your enemy. Perfect Guards also push the player back while the enemy stays in place." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="There are 2 types of parries: Light Parries and Heavy Parries. Light Parries push you back a little, whereas heavy parries push you back a lot while giving more stun in return." delay={100} /></p>
                               <VideoPlate 
                                 title="Defensive Demonstration: Perfect Guard / Parry"
                                 inputTag="Timed F Key"
@@ -2782,9 +2727,9 @@ export default function GameGuide() {
                               />
                             </div>
         
-                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6" id="evasive-guard">
+                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6" id="evasive-guard">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">Evasive Guard / Dodge</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Performed by side dashing while using guard. Perfect for evading attacks without wasting block points, giving time to counter. Doesn't stun enemy, but punishes end lag. Casting outside zone puts dash on 5s CD and deducts 50 guard points. If missed below 2.5% hp explode into a fine red mist." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Performed by side dashing while using guard. Perfect for evading attacks without wasting block points, giving time to counter. Doesn't stun enemy, but punishes end lag. Casting outside zone puts dash on 5s CD and deducts 50 guard points. If missed below 2.5% hp explode into a fine red mist." delay={100} /></p>
                               <VideoPlate 
                                 title="Defensive Demonstration: Evasive Guard / Dodge"
                                 inputTag="Guard + Side Dash"
@@ -2801,9 +2746,9 @@ export default function GameGuide() {
                               />
                             </div>
         
-                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6" id="reflective-guard">
+                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6" id="reflective-guard">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">Reflective Guard / Reflect</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Performed up to 0.3s before a reflectable attack. Reflect works only on projectiles. Unlike perfect parries, it doesn't push the user back, but allows defense against ranged attacks. Reflection speed depends on attack strength, HP, and Block Bar." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Performed up to 0.3s before a reflectable attack. Reflect works only on projectiles. Unlike perfect parries, it doesn't push the user back, but allows defense against ranged attacks. Reflection speed depends on attack strength, HP, and Block Bar." delay={100} /></p>
                               <VideoPlate 
                                 title="Defensive Demonstration: Reflective Guard / Reflect"
                                 inputTag="Timed F (vs Projectile)"
@@ -2820,11 +2765,11 @@ export default function GameGuide() {
                               />
                             </div>
         
-                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6" id="critical-arts">
+                            <div className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6" id="critical-arts">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#f21616]">Critical Arts / Critical Strike</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Critical Arts are activated by using any M1 or any M2 variant while in Perception Zone with a fully supercharged guard bar." delay={100} /></p>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Casting initiates a Quick Time Bar where you must hit the casted keybind again. The closer to center, the more powerful the art. Hitting the thin blue inner zone triggers a MAXIMUM CRITICAL STRIKE for immense damage!" delay={150} /></p>
-                              <ul className="list-disc list-inside space-y-2 text-base text-[#c7c2b5] my-4">
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Critical Arts are activated by using any M1 or any M2 variant while in Perception Zone with a fully supercharged guard bar." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Casting initiates a Quick Time Bar where you must hit the casted keybind again. The closer to center, the more powerful the art. Hitting the thin blue inner zone triggers a MAXIMUM CRITICAL STRIKE for immense damage!" delay={150} /></p>
+                              <ul className="list-disc list-inside space-y-2 text-base text-[#d4d4d4] my-4">
                                 <li>★ M1 leaves opponent stunned; M2 deals Grand Knockback. Additionally, <strong className="text-[#f21616]">[Any M1 or M2 variant (Excluding Flash Rush)]</strong> can be used.</li>
                                 <li>★ Block bar is fully depleted upon use.</li>
                                 <li>★ Places user in <strong className="text-[#1e5eff]">[Overdrive]</strong> state.</li>
@@ -2841,9 +2786,9 @@ export default function GameGuide() {
                               />
                             </div>
         
-                            <div id="guard-techniques" className="scroll-mt-24 space-y-4 border-t border-[#2a2418] pt-6 my-6">
+                            <div id="guard-techniques" className="scroll-mt-24 space-y-4 border-t border-[#2a2a2a] pt-6 my-6">
                               <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">Advanced Guard Techniques</h4>
-                              <p className="text-base text-[#c7c2b5]"><TypewriterText text="Beyond the basics, your guard opens into counters, evasion, follow-ups, feints and ally assists. Use the switcher below to preview each one." delay={100} /></p>
+                              <p className="text-base text-[#d4d4d4]"><TypewriterText text="Beyond the basics, your guard opens into counters, evasion, follow-ups, feints and ally assists. Use the switcher below to preview each one." delay={100} /></p>
                               <DynamicVideoPlate
                                 title="Advanced Guard Techniques"
                                 options={guardTechOptions}
@@ -2854,14 +2799,14 @@ export default function GameGuide() {
                               />
                             </div>
 
-                            <div className="space-y-6 border-t border-[#2a2418] pt-6 my-6">
+                            <div className="space-y-6 border-t border-[#2a2a2a] pt-6 my-6">
                               <FadeScaleIn delay={100}>
-                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">Combat Add-Ons</h3>
+                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">Combat Add-Ons</h3>
                               </FadeScaleIn>
                               <div id="combat-tag-system" className="scroll-mt-24">
                               <CodexBox title="Combat Tag System" badge="SYSTEM TAG">
-                                <p className="text-base text-[#c7c2b5] leading-relaxed mb-3"><TypewriterText text="Fighting places a tag restricting features like wall running, climbing, NPC interaction, and fast travel." /></p>
-                                <ul className="list-disc list-inside space-y-2 text-sm text-[#a09a8e] leading-relaxed">
+                                <p className="text-base text-[#d4d4d4] leading-relaxed mb-3"><TypewriterText text="Fighting places a tag restricting features like wall running, climbing, NPC interaction, and fast travel." /></p>
+                                <ul className="list-disc list-inside space-y-2 text-sm text-[#a8a8a8] leading-relaxed">
                                   <li>Disabled by defeating opponent, dying, or 30 seconds out of combat.</li>
                                   <li>Only landing and receiving damage triggers tag (casting moves alone does not).</li>
                                   <li>Combat logging/resetting applies <strong className="text-[#e6c278]">combat LOCK</strong> (1 min fight lockout + highlight).</li>
@@ -2886,11 +2831,11 @@ export default function GameGuide() {
                               <div id="combat-burst" className="scroll-mt-24">
                               <CodexBox title="Burst (Combo Breaker / Anti Team)" badge="COMBO BREAKER">
                                 <div className="mb-3">
-                                  <span className="text-xs font-mono text-[#e6c278] bg-[#14121a] px-3 py-1 border border-[#2a2418]">
+                                  <span className="text-xs font-mono text-[#e6c278] bg-[#0b0b0b] px-3 py-1 border border-[#2a2a2a]">
                                     Cost: 15 Heat [M1] / 15 HP [M2]
                                   </span>
                                 </div>
-                                <p className="text-base text-[#c7c2b5] leading-relaxed mb-3">
+                                <p className="text-base text-[#d4d4d4] leading-relaxed mb-3">
                                   <TypewriterText text="Holding M1 or M2 while stunned releases a blast of energy blasting nearby enemies away. Features True Block Bypass, True Stun, and Hyper Armor/Counter Bypass. Stuns for 1.0s and scales damage with current combo length." />
                                 </p>
                                 <VideoPlate 
@@ -2912,22 +2857,22 @@ export default function GameGuide() {
         
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <CodexBox title="Finishers" badge="Executions">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Gained upon unlocking a new move, finishers offer a style grade bump, heat and more depending on the finisher. Most knockback moves feature universal finishers sending victims flying further. Finishers can also be disabled in the respective move's Move Tab." /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Gained upon unlocking a new move, finishers offer a style grade bump, heat and more depending on the finisher. Most knockback moves feature universal finishers sending victims flying further. Finishers can also be disabled in the respective move's Move Tab." /></p>
                                 </CodexBox>
                                 <CodexBox title="Combo Scaling" badge="COMBO BALANCING">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Longer combos reduce damage output. Moves retain 100% strength up to D Style Rank, then lose 5% damage per subsequent tier. This allows for players in any combo a better chance at survival rather than being completely overwhelmed with damage. This feature is disabled for Boss Fights, Supers and Ultimates." /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Longer combos reduce damage output. Moves retain 100% strength up to D Style Rank, then lose 5% damage per subsequent tier. This allows for players in any combo a better chance at survival rather than being completely overwhelmed with damage. This feature is disabled for Boss Fights, Supers and Ultimates." /></p>
                                 </CodexBox>
                                 <CodexBox title="Buff / De-Buffs Tier Scaling" badge="BALANCING">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Each buff/de-buff you receive has different tiers, the higher the tier, the less effective the buff/de-buff, this balances buff/de-buff stacking as it can lead to unwanted circumstances such as basic M1's doing 100 damage or a basic M1 insta killing you because of de-buffs. This works on Stat Buffs/De-buffs, Passive Buffs/De-Buffs, Skill Buffs/De-Buffs & Awakening Buffs/De-buffs." /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Each buff/de-buff you receive has different tiers, the higher the tier, the less effective the buff/de-buff, this balances buff/de-buff stacking as it can lead to unwanted circumstances such as basic M1's doing 100 damage or a basic M1 insta killing you because of de-buffs. This works on Stat Buffs/De-buffs, Passive Buffs/De-Buffs, Skill Buffs/De-Buffs & Awakening Buffs/De-buffs." /></p>
                                 </CodexBox>
                                 <CodexBox title="Pose" badge="MECHANIC">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Using your P key after any ragdolling move allows you to do a quick pose similar to All Star Battle/R. This resets your Style Rank countdown back to full and rewards you with 15 heat. In the pose, you and your opponent watch the short cutscene and then go back to normal. However, you can be interrupted and this does have a short 0.25s window after the move to be done." /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Using your P key after any ragdolling move allows you to do a quick pose similar to All Star Battle/R. This resets your Style Rank countdown back to full and rewards you with 15 heat. In the pose, you and your opponent watch the short cutscene and then go back to normal. However, you can be interrupted and this does have a short 0.25s window after the move to be done." /></p>
                                 </CodexBox>
                                 <CodexBox title="Taunt / Aura Farm" badge="MECHANIC">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Using your P key DURING a move (must be hitting an opponent) allows you to do a quick Aura Farm/ Taunt during the move (especially useful with Stands). This rewards you with Heat and boosts your Style meter. However be careful as this can give an opening to opponents since you're vulnerable during the animation, and getting hit while aurafarming deducts from your Style Bar." /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Using your P key DURING a move (must be hitting an opponent) allows you to do a quick Aura Farm/ Taunt during the move (especially useful with Stands). This rewards you with Heat and boosts your Style meter. However be careful as this can give an opening to opponents since you're vulnerable during the animation, and getting hit while aurafarming deducts from your Style Bar." /></p>
                                 </CodexBox>
                                 <CodexBox title="Weapon Switch" badge="TOOL SWITCHER">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed"><TypewriterText text="Referenced from the Devil May Cry series, using your Middle Mouse Scroll (MMB Scroll), you can freely switch between any weapon you have equipped in your inventory, however you do slow down for a second to equip it (some abilities may assist this/shorten this). This is perfect for keeping combos fresh and your Style Bar pumping!" /></p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed"><TypewriterText text="Referenced from the Devil May Cry series, using your Middle Mouse Scroll (MMB Scroll), you can freely switch between any weapon you have equipped in your inventory, however you do slow down for a second to equip it (some abilities may assist this/shorten this). This is perfect for keeping combos fresh and your Style Bar pumping!" /></p>
                                 </CodexBox>
                               </div>
         
@@ -2949,15 +2894,15 @@ export default function GameGuide() {
                               <div id="targeting-sense" className="scroll-mt-24">
                               <CodexBox title="Targeting & Sense Mechanics" badge="TARGETING">
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-4">
-                                  <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]">
+                                  <div className="p-3 bg-[#080808] border border-[#0e0e0e]">
                                     <strong className="text-[#e6c278] block font-['Gilda_Display',serif] text-base mb-1">Target Mark [L]</strong>
                                     Locks onto opponent without facing them, granting auto-aim to projectiles.
                                   </div>
-                                  <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]">
+                                  <div className="p-3 bg-[#080808] border border-[#0e0e0e]">
                                     <strong className="text-[#e6c278] block font-['Gilda_Display',serif] text-base mb-1">Spiritual Sight [Hold L]</strong>
                                     Reveals inner Will Power auras, sensing stands and Burst users through obstacles.
                                   </div>
-                                  <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]">
+                                  <div className="p-3 bg-[#080808] border border-[#0e0e0e]">
                                     <strong className="text-[#e6c278] block font-['Gilda_Display',serif] text-base mb-1">Target Re-Lock [Mark + Hold L]</strong>
                                     Re-focuses opponent positions similar to a lock on, ignoring buildings and obstacles with a distance limit based on stat upgrades.
                                   </div>
@@ -2980,37 +2925,37 @@ export default function GameGuide() {
         
                               <div id="joestars-will" className="scroll-mt-24">
                               <CodexBox title="Joestar’s Will" badge="WILL POWER">
-                                <p className="text-base text-[#c7c2b5] leading-relaxed">
+                                <p className="text-base text-[#d4d4d4] leading-relaxed">
                                   Special mechanic scaling with <strong className="text-[#e6c278]">WILL</strong> stat. Equipping a <strong className="text-[#e6c278]">Joestar’s Mark</strong> grants specialized buffs (e.g. Dark Determination, Burning Passion). Activated via clicking MMB after a Critical Art while in <strong className="text-[#e6c278]">[Overdrive]</strong>.
                                 </p>
                               </CodexBox>
                               </div>
                             </div>
         
-                            <div className="space-y-6 border-t border-[#2a2418] pt-6 my-6">
+                            <div className="space-y-6 border-t border-[#2a2a2a] pt-6 my-6">
                               <FadeScaleIn delay={100}>
-                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">Gauge and Style Systems</h3>
+                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">Gauge and Style Systems</h3>
                               </FadeScaleIn>
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm mb-6">
                                 <CodexBox title="Health/Vitality Gauge">
-                                  <p className="text-xs text-[#c7c2b5]"><TypewriterText text="Displays HP and remaining damage tolerance before defeat." delay={100}/></p>
+                                  <p className="text-xs text-[#d4d4d4]"><TypewriterText text="Displays HP and remaining damage tolerance before defeat." delay={100}/></p>
                                 </CodexBox>
                                 <CodexBox title="Level / XP Gauge">
-                                  <p className="text-xs text-[#c7c2b5]"><TypewriterText text="Tracks overall level and progress toward next node point." delay={150} /></p>
+                                  <p className="text-xs text-[#d4d4d4]"><TypewriterText text="Tracks overall level and progress toward next node point." delay={150} /></p>
                                 </CodexBox>
                                 <CodexBox title="Heat Gauge (0 - 100)">
-                                  <p className="text-xs text-[#c7c2b5]"><TypewriterText text="Divided into 20-point bars. Built via parries, dodges, combos, and low HP scaling." delay={200}/></p>
+                                  <p className="text-xs text-[#d4d4d4]"><TypewriterText text="Divided into 20-point bars. Built via parries, dodges, combos, and low HP scaling." delay={200}/></p>
                                 </CodexBox>
                               </div>
         
                               <div id="style-ranks" className="scroll-mt-24">
                               <CodexBox title="Combo Style Ranks (DMC-Inspired)" badge="STYLE SYSTEM">
-                                <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                                <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                   <TypewriterText text="Built by attacking creatively. Repeating identical moves degrades rank. Inactivity decays rank, but taking damage pauses decay. High ranks reduce cooldowns and windup times!" delay={100} />
                                 </p>
                                 <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2 text-center text-xs font-mono">
                                   {styleRanks.map((item, idx) => (
-                                    <div key={idx} className={`p-2.5 bg-[#0a0a0d] border ${item.color} transition-transform hover:scale-105`}>
+                                    <div key={idx} className={`p-2.5 bg-[#080808] border ${item.color} transition-transform hover:scale-105`}>
                                       <span className="block text-sm font-bold mb-0.5">{item.rank}</span>
                                       <span className="text-[10px] block truncate">{item.title}</span>
                                     </div>
@@ -3019,7 +2964,7 @@ export default function GameGuide() {
                               </CodexBox>
                               </div>
                               <CodexBox title="Style Gain & Drain Rules" badge="STYLE SYSTEM" className="mt-6">
-                                <ul className="list-disc list-inside space-y-2 text-base text-[#c7c2b5]">
+                                <ul className="list-disc list-inside space-y-2 text-base text-[#d4d4d4]">
                                   <li>Each attack adds points toward your rank. Repeating the same combos and attacks diminishes your rank, and it also drains with inactivity and from missing too many attacks.</li>
                                   <li>It does not drain when you are attacked (though some moves may delete style) or while charging your Stand endurance. Endurance charging pauses your style drain.</li>
                                   <li>Aerial Combos and Awakenings give you a Style Multiplier, and Finishers give extra style.</li>
@@ -3045,15 +2990,15 @@ export default function GameGuide() {
                               posterSrc="UNIQUE VIDEO HERE"
                             />
         
-                            <div className="space-y-6 border-t border-[#2a2418] pt-6 my-6">
+                            <div className="space-y-6 border-t border-[#2a2a2a] pt-6 my-6">
                               <FadeScaleIn delay={100}>
-                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">Status Effects</h3>
+                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">Status Effects</h3>
                               </FadeScaleIn>
         
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                                 <div id="status-overwhelmed" className="scroll-mt-24">
                                   <CodexBox title="[Overwhelmed]" badge="DEBUFF + BUFF">
-                                    <p className="text-sm text-[#c7c2b5] leading-relaxed mb-2">
+                                    <p className="text-sm text-[#d4d4d4] leading-relaxed mb-2">
                                       <TypewriterText text="Triggered taking combo damage reaching A Rank. Blurs vision 8%, darkens 6%, adds vignette. Clears after 5s without damage or using Burst. Using Burst while Overwhelmed buffs your next move by 30% and makes the Burst twice as strong." />
                                     </p>
                                   </CodexBox>
@@ -3061,7 +3006,7 @@ export default function GameGuide() {
         
                                 <div id="status-overdrive" className="scroll-mt-24">
                                   <CodexBox title="[Overdrive]" badge="BUFF">
-                                    <ul className="text-xs text-[#c7c2b5] space-y-1 list-disc list-inside">
+                                    <ul className="text-xs text-[#d4d4d4] space-y-1 list-disc list-inside">
                                       <li>+50% damage, endurance, special power, defense</li>
                                       <li>Attacks gain +5% speed per hit (capped at 25%)</li>
                                       <li>Restores max heat bar, 25% HP, resets cooldowns</li>
@@ -3073,7 +3018,7 @@ export default function GameGuide() {
         
                               <div className="scroll-mt-24 space-y-4" id="dot-effects">
                                 <h4 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278]">DOT Indicators & Body Part Damage</h4>
-                                <p className="text-s text-[#a09a8e]"><TypewriterText text="All DOT (Damage Over Time) effects last 4 seconds. Stacking same tier increases tier (Tier 1 + Tier 1 = Tier 2)." /></p>
+                                <p className="text-s text-[#a8a8a8]"><TypewriterText text="All DOT (Damage Over Time) effects last 4 seconds. Stacking same tier increases tier (Tier 1 + Tier 1 = Tier 2)." /></p>
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
                                   <StatusEffectCard id="status-bleed" type="bleed" title="Bleed" badgeText="INJURED" duration="DOT" description="Causes continuous damage over time and reduces overall movement speed and regen speed." stats="Less Speed + Regen" />
                                   <StatusEffectCard id="status-burn" type="burn" title="Burn" badgeText="SCORCH" duration="DOT" description="Sears the victim in flames, hindering defences and reducing max endurance pool." stats="Less Endurance + Defence" />
@@ -3083,7 +3028,7 @@ export default function GameGuide() {
         
                                 <div id="body-part-damage" className="scroll-mt-24">
                                   <CodexBox title="Body Part Damage Breakdown" badge="LOCATIONAL DAMAGE">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-s text-[#c7c2b5]">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-s text-[#d4d4d4]">
                                       <div>• <strong className="text-[#e6c278]">Skull:</strong> Blur + Ringing SFX, Stun increase, Slowness</div>
                                       <div>• <strong className="text-[#e6c278]">Torso:</strong> Reduced endurance & damage resistance</div>
                                       <div>• <strong className="text-[#e6c278]">Legs:</strong> Sprint, jump, and speed nerfed</div>
@@ -3093,27 +3038,27 @@ export default function GameGuide() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                                   <CodexBox title="DOT Tick Speed & Tiers" badge="DOT SCALING">
-                                    <ul className="list-disc list-inside space-y-2 text-sm text-[#c7c2b5]">
+                                    <ul className="list-disc list-inside space-y-2 text-sm text-[#d4d4d4]">
                                       <li>Tier 1: 1 tick/s, Tier 2: 2 ticks/s, Tier 3: 4 ticks/s.</li>
                                       <li>Damage varies with the player’s Endurance, and all effects last 4 seconds.</li>
                                       <li>If a move inflicts 2 of the same tier at once, the tier increases (Tier 1 + Tier 1 = Tier 2).</li>
                                     </ul>
                                   </CodexBox>
                                   <CodexBox title="Body Part Damage Timing" badge="LOCATIONAL DAMAGE">
-                                    <p className="text-sm text-[#c7c2b5] leading-relaxed">Continuously damaging a body part over the course of 1 minute can injure it, causing slight nerfs for 15 seconds.</p>
+                                    <p className="text-sm text-[#d4d4d4] leading-relaxed">Continuously damaging a body part over the course of 1 minute can injure it, causing slight nerfs for 15 seconds.</p>
                                   </CodexBox>
                                 </div>
                               </div>
                             </div>
         
-                            <div className="space-y-6 border-t border-[#2a2418] pt-6 my-6">
+                            <div className="space-y-6 border-t border-[#2a2a2a] pt-6 my-6">
                               <FadeScaleIn delay={100}>
-                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">Advanced Combat Mechanics</h3>
+                                <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">Advanced Combat Mechanics</h3>
                               </FadeScaleIn>
         
                               <div id="dynamic-destruction" className="scroll-mt-24">
                               <CodexBox title="Dynamic Destruction & Stage Pinning" badge="MAP DESTRUCTION">
-                                <p className="text-s text-[#c7c2b5] leading-relaxed mb-4">
+                                <p className="text-s text-[#d4d4d4] leading-relaxed mb-4">
                                   <TypewriterText text="Knocking enemies into walls enables continuous wall-pin combos until wall destruction. Destroying walls grants +15% bonus damage. Select maps support full Stage Destruction!" />
                                 </p>
                                 <VideoPlate 
@@ -3135,14 +3080,14 @@ export default function GameGuide() {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div id="long-range-mixing" className="scroll-mt-24">
                                 <CodexBox title="Long Range & Mixing" badge="NEUTRAL">
-                                  <p className="text-s text-[#c7c2b5] leading-relaxed">
+                                  <p className="text-s text-[#d4d4d4] leading-relaxed">
                                     <TypewriterText text="Features options like Flash Step approach or ranged projectiles (guns) to maintain style rank without burning close-combat moves." />
                                   </p>
                                 </CodexBox>
                                 </div>
                                 <div id="move-shift" className="scroll-mt-24">
                                 <CodexBox title="Move Shift Mechanic" badge="VARIANT TECH">
-                                  <p className="text-s text-[#c7c2b5] leading-relaxed">
+                                  <p className="text-s text-[#d4d4d4] leading-relaxed">
                                     <TypewriterText text="Allows unlocking move variants by executing a move WHILE another action is being performed mid-animation or windup." />
                                   </p>
                                 </CodexBox>
@@ -3151,21 +3096,21 @@ export default function GameGuide() {
 
                               <div id="advanced-extras" className="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                                 <CodexBox title="Knockback Levels" badge="KNOCKBACK">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed mb-3">Knockback is heightened far beyond most Jojo games. There are 6 levels, each knocking you back a different range, typically around 25 to 75 studs, which gives base combat a hefty, impactful feel while keeping it agile and controlled.</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed mb-3">Knockback is heightened far beyond most Jojo games. There are 6 levels, each knocking you back a different range, typically around 25 to 75 studs, which gives base combat a hefty, impactful feel while keeping it agile and controlled.</p>
                                   <div className="flex flex-wrap gap-2">
                                     {["Normal", "Standing", "Super", "Heavy", "Grand", "Extreme"].map((lvl) => (
-                                      <span key={lvl} className="font-mono text-[11px] px-2 py-1 border border-[#3d3423] bg-[#14121a] text-[#e6c278]">{lvl}</span>
+                                      <span key={lvl} className="font-mono text-[11px] px-2 py-1 border border-[#444444] bg-[#0b0b0b] text-[#e6c278]">{lvl}</span>
                                     ))}
                                   </div>
                                 </CodexBox>
                                 <CodexBox title="Close Quarter Combat" badge="CLOSE RANGE">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed">Close combat is meant to be strong yet meaningful. There will be M1 trades and openings to find, but you should never be afraid to use your abilities to get the edge over your opponent.</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed">Close combat is meant to be strong yet meaningful. There will be M1 trades and openings to find, but you should never be afraid to use your abilities to get the edge over your opponent.</p>
                                 </CodexBox>
                                 <CodexBox title="Combat Techniques" badge="MOBILITY + COMBAT">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed">Your mobility options aren’t only for getting around. Flash-Step, Up and Down Blinks, Wall Leaps, Ledge attacks and rolls, and more pair with your fighting, so use them wisely and creatively to take the advantage.</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed">Your mobility options aren’t only for getting around. Flash-Step, Up and Down Blinks, Wall Leaps, Ledge attacks and rolls, and more pair with your fighting, so use them wisely and creatively to take the advantage.</p>
                                 </CodexBox>
                                 <CodexBox title="Destruction Details" badge="MAP DESTRUCTION">
-                                  <ul className="list-disc list-inside space-y-2 text-sm text-[#c7c2b5]">
+                                  <ul className="list-disc list-inside space-y-2 text-sm text-[#d4d4d4]">
                                     <li>Some map parts have a durability: hit them hard enough, or enough times, and they break.</li>
                                     <li>Destroying a wall while in knockback deals you extra damage.</li>
                                     <li>Some abilities and clashes have secret secondary AOE destruction, damaging buildings and shattering glass around them even if the attack doesn’t have the range to hit you.</li>
@@ -3173,24 +3118,24 @@ export default function GameGuide() {
                                   </ul>
                                 </CodexBox>
                                 <CodexBox title="Amplification Arts [増幅術]" badge="CRITICAL HITS">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed">The simpler counterpart to Critical Arts: standard critical hits that have a low chance of happening with any move or attack, regardless of what it is. They also multiply the style points gained from the attack.</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed">The simpler counterpart to Critical Arts: standard critical hits that have a low chance of happening with any move or attack, regardless of what it is. They also multiply the style points gained from the attack.</p>
                                 </CodexBox>
                                 <CodexBox title="Ally Assist" badge="ALLY SUPPORT">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed mb-3">Press <code className="bg-[#18161f] border border-[#3d3423] px-1.5 py-0.5 text-[#e6c278] font-mono text-xs">P</code> during your block to call in any ally you've chosen from your diary, provided they have a level 10 bond. The ally performs a move (described in their character profile), and if used after a parry it becomes a counter variant.</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed mb-3">Press <code className="bg-[#0e0e0e] border border-[#444444] px-1.5 py-0.5 text-[#e6c278] font-mono text-xs">P</code> during your block to call in any ally you've chosen from your diary, provided they have a level 10 bond. The ally performs a move (described in their character profile), and if used after a parry it becomes a counter variant.</p>
                                   <div className="flex flex-wrap gap-1.5">
                                     {["Level 10 Bond Required", "Counter Variant After Parry", "30s Cooldown"].map((t) => (
-                                      <span key={t} className="font-mono text-[11px] px-2 py-0.5 border border-[#3d3423] bg-[#14121a] text-[#e6c278]">{t}</span>
+                                      <span key={t} className="font-mono text-[11px] px-2 py-0.5 border border-[#444444] bg-[#0b0b0b] text-[#e6c278]">{t}</span>
                                     ))}
                                   </div>
                                 </CodexBox>
                                 <CodexBox title="Sudden Death [急死]" badge="LOW HP CLASH" className="md:col-span-2">
-                                  <p className="text-sm text-[#c7c2b5] leading-relaxed mb-3">If two users clash while both at low HP they enter SUDDEN DEATH and take a combat stance, then play a rock paper scissors situation:</p>
+                                  <p className="text-sm text-[#d4d4d4] leading-relaxed mb-3">If two users clash while both at low HP they enter SUDDEN DEATH and take a combat stance, then play a rock paper scissors situation:</p>
                                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm mb-3">
-                                    <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]"><strong className="text-[#e6c278] block mb-1">Rock</strong>Elbow Jab</div>
-                                    <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]"><strong className="text-[#e6c278] block mb-1">Paper</strong>Ground High Kick</div>
-                                    <div className="p-3 bg-[#0a0a0d] border border-[#1a1820]"><strong className="text-[#e6c278] block mb-1">Scissors</strong>Shin Kick</div>
+                                    <div className="p-3 bg-[#080808] border border-[#0e0e0e]"><strong className="text-[#e6c278] block mb-1">Rock</strong>Elbow Jab</div>
+                                    <div className="p-3 bg-[#080808] border border-[#0e0e0e]"><strong className="text-[#e6c278] block mb-1">Paper</strong>Ground High Kick</div>
+                                    <div className="p-3 bg-[#080808] border border-[#0e0e0e]"><strong className="text-[#e6c278] block mb-1">Scissors</strong>Shin Kick</div>
                                   </div>
-                                  <ul className="list-disc list-inside space-y-1 text-sm text-[#c7c2b5]">
+                                  <ul className="list-disc list-inside space-y-1 text-sm text-[#d4d4d4]">
                                     <li>Rock vs Paper: the Elbow Jab misses as the high kick connects.</li>
                                     <li>Scissors vs Rock: the shin kick hits the ground kicker’s face.</li>
                                     <li>Paper vs Scissors: the Elbow Jab hits first.</li>
@@ -3203,7 +3148,7 @@ export default function GameGuide() {
                                   <style>{`@keyframes bbRainbowShift { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }`}</style>
                                   <div
                                     id="all-star-attack"
-                                    className="scroll-mt-24 group relative overflow-hidden rounded-sm border border-[#2a2418] bg-[#0a0a0d] p-8 md:p-12 transition-all duration-500 transform hover:-translate-y-1 hover:scale-[1.01] hover:border-transparent hover:shadow-[0_0_45px_rgba(255,255,255,0.25)]"
+                                    className="scroll-mt-24 group relative overflow-hidden rounded-sm border border-[#2a2a2a] bg-[#080808] p-8 md:p-12 transition-all duration-500 transform hover:-translate-y-1 hover:scale-[1.01] hover:border-transparent hover:shadow-[0_0_45px_rgba(255,255,255,0.25)]"
                                   >
                                     <div
                                       aria-hidden="true"
@@ -3216,15 +3161,15 @@ export default function GameGuide() {
                                     />
                                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-500" />
                                     <div className="relative z-10">
-                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-[#2a2418] group-hover:border-white/40 transition-colors">
+                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-[#2a2a2a] group-hover:border-white/40 transition-colors">
                                         <h4 className="text-3xl md:text-4xl font-['Gilda_Display',serif] text-[#e6c278] group-hover:text-white group-hover:[text-shadow:0_2px_14px_rgba(0,0,0,0.75)] transition-colors tracking-wide">
                                           All Star Attack! [全星攻撃]
                                         </h4>
-                                        <span className="self-start sm:self-auto bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] group-hover:border-white/60 group-hover:bg-black/50 group-hover:text-white text-xs font-mono px-3 py-1 transition-colors">
+                                        <span className="self-start sm:self-auto bg-[#101010] text-[#e6c278] border border-[#444444] group-hover:border-white/60 group-hover:bg-black/50 group-hover:text-white text-xs font-mono px-3 py-1 transition-colors">
                                           ULTIMATE
                                         </span>
                                       </div>
-                                      <p className="text-base md:text-lg text-[#c7c2b5] group-hover:text-white group-hover:[text-shadow:0_1px_8px_rgba(0,0,0,0.7)] leading-relaxed transition-colors">
+                                      <p className="text-base md:text-lg text-[#d4d4d4] group-hover:text-white group-hover:[text-shadow:0_1px_8px_rgba(0,0,0,0.7)] leading-relaxed transition-colors">
                                         These are high damaging and quick moves that are only accessed during SSS combo rank that can be used by BOTH Stands and Specs.
 Some stands/specs may have beatdowns, some may have large aoe’s, some may have mega beams or even do quick transformations. It's similar to Final Smashes, they are quick and take no longer than 15-20 seconds MAX, however, they do MASSIVE DAMAGE. These moves can be survived if you play your cards right!
                                       </p>
@@ -3244,16 +3189,16 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                         <CodexBox 
                           title="Combat and Movement are One"
                           badge="MOBILITY OVERVIEW"
-                          accentColor="border-l-4 border-l-[#c3a35e] border-[#2a2418]"
+                          accentColor="border-l-4 border-l-[#c5a059] border-[#2a2a2a]"
                         >
-                          <p className="text-[#c7c2b5] leading-relaxed text-lg md:text-xl">
+                          <p className="text-[#d4d4d4] leading-relaxed text-lg md:text-xl">
                             <TypewriterText text="Movement in Beyond Bizarre is not merely traversal—it is an offensive and defensive weapon. Positioning, verticality, momentum preservation, and recovery techniques seamlessly connect directly into combat strings. In this game, you have to utilize Speed & Momentum when you’re moving around. However, your mobility also heavily compliments other aspects such as combat and more allowing for stylish gameplay. It's not just knowing how, but also when to move." delay={100} />
                           </p>
                         </CodexBox>
         
                         <div id="mobility-switcher" className="scroll-mt-24">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase mb-6 border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase mb-6 border-b border-[#2a2a2a] pb-3">
                               Interactive Mobility Mechanics
                             </h3>
                           </FadeScaleIn>
@@ -3267,8 +3212,8 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                                 onClick={() => setMobilityCat(cat.id)}
                                 className={`flex flex-col items-start px-4 py-2 border transition-all duration-200 ${
                                   mobilityCat === cat.id
-                                    ? 'bg-[#032838] text-[#38bdf8] border-[#0284c7] shadow-[0_0_14px_rgba(2,132,199,0.4)] -translate-y-0.5'
-                                    : 'bg-[#09090c] text-[#8a8578] border-[#1e1b24] hover:text-[#c7c2b5] hover:border-[#3d3322]'
+                                    ? 'bg-[#0f0f0f] text-[#f0d9a0] border-[#8a6f2d] shadow-[0_0_14px_rgba(138,111,45,0.4)] -translate-y-0.5'
+                                    : 'bb-tab-off'
                                 }`}
                               >
                                 <span className="font-['Cormorant_Upright',serif] text-base font-bold uppercase tracking-widest">{cat.label}</span>
@@ -3289,7 +3234,7 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
         
                         <div className="space-y-8">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">
                               Advanced Traversal & Recovery Mechanics
                             </h3>
                           </FadeScaleIn>
@@ -3297,10 +3242,10 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div id="ground-movement" className="scroll-mt-24">
                             <CodexBox title="1. Ground Movement & Velocity Tiers" badge="WASD + SHIFT/CTRL">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="3 distinct speed modes govern your ground footwork. Transitioning smoothly between Walk, Combat Run, and Sprint allows for precise spacing outside enemy melee reach while managing stamina decay." />
                               </p>
-                              <div className="p-3 bg-[#0d0c10] border border-[#1e1b24] text-xs font-mono space-y-1">
+                              <div className="p-3 bg-[#0a0a0a] border border-[#111111] text-xs font-mono space-y-1">
                                 <div className="text-[#e6c278] font-bold">• Walk (12 Studs/s): Perfect Guard mobility</div>
                                 <div className="text-[#e6c278] font-bold">• Run (22 Studs/s): Standard combat neutral</div>
                                 <div className="text-[#e6c278] font-bold">• Sprint (36 Studs/s): High-speed rushdowns</div>
@@ -3310,23 +3255,23 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
         
                             <div id="flash-step" className="scroll-mt-24">
                             <CodexBox title="2. Flash Step & Directional Dashes" badge="BURST DASH [Q]">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Flash Step grants instant 28-stud spatial relocation with 0.18s invincibility frames. Can be executed omnidirectionally to side-step projectiles or cancel attack recovery." />
                               </p>
-                              <div className="p-3 bg-[#0d0c10] border border-[#1e1b24] text-xs font-mono space-y-1">
-                                <div className="text-[#38bdf8]">• Cooldown: 3.5 Seconds</div>
-                                <div className="text-[#38bdf8]">• Cancel Tech: Usable during light attack startup</div>
-                                <div className="text-[#38bdf8]">• M2 Synergy: Extends into Flash Rush chain</div>
+                              <div className="p-3 bg-[#0a0a0a] border border-[#111111] text-xs font-mono space-y-1">
+                                <div className="text-[#f0d9a0]">• Cooldown: 3.5 Seconds</div>
+                                <div className="text-[#f0d9a0]">• Cancel Tech: Usable during light attack startup</div>
+                                <div className="text-[#f0d9a0]">• M2 Synergy: Extends into Flash Rush chain</div>
                               </div>
                             </CodexBox>
                             </div>
         
                             <div id="wall-running" className="scroll-mt-24">
                             <CodexBox title="3. Verticality & Wall Running" badge="ENVIRONMENT TECH">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Holding Jump against vertical architecture initiates vertical wall runs for up to 3 seconds. Wall kicking off surfaces launches your character forward with 45 studs of kinetic momentum." />
                               </p>
-                              <div className="p-3 bg-[#0d0c10] border border-[#1e1b24] text-xs font-mono space-y-1">
+                              <div className="p-3 bg-[#0a0a0a] border border-[#111111] text-xs font-mono space-y-1">
                                 <div className="text-[#e6c278]">• Wall Run Max: 3.0 Seconds</div>
                                 <div className="text-[#e6c278]">• Ledge Snap: Auto-vaults onto walkable ledges</div>
                                 <div className="text-[#e6c278]">• Aerial Reset: Wall kick restores air dash</div>
@@ -3336,13 +3281,13 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
         
                             <div id="tech-recovery" className="scroll-mt-24">
                             <CodexBox title="4. Tech Recovery & Air Teching" badge="ANTI-PRESSURE">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Bypass hard knockdown wakeups by timing jump upon surface impact. Air Teching consumes 10 Heat to immediately neutralize ragdoll momentum and regain full air control." />
                               </p>
-                              <div className="p-3 bg-[#0d0c10] border border-[#1e1b24] text-xs font-mono space-y-1">
-                                <div className="text-[#38bdf8]">• Timing Window: 0.25 Seconds</div>
-                                <div className="text-[#38bdf8]">• Heat Cost: 10 Heat (Air Tech)</div>
-                                <div className="text-[#38bdf8]">• Invulnerability: 0.3s post-roll</div>
+                              <div className="p-3 bg-[#0a0a0a] border border-[#111111] text-xs font-mono space-y-1">
+                                <div className="text-[#f0d9a0]">• Timing Window: 0.25 Seconds</div>
+                                <div className="text-[#f0d9a0]">• Heat Cost: 10 Heat (Air Tech)</div>
+                                <div className="text-[#f0d9a0]">• Invulnerability: 0.3s post-roll</div>
                               </div>
                             </CodexBox>
                             </div>
@@ -3372,16 +3317,16 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                         <CodexBox 
                           title="Spectral Manifestation & Dual Fighting System"
                           badge="STAND COMBAT OVERVIEW"
-                          accentColor="border-l-4 border-l-[#a855f7] border-[#2a2418]"
+                          accentColor="border-l-4 border-l-[#bdbdbd] border-[#2a2a2a]"
                         >
-                          <p className="text-[#c7c2b5] leading-relaxed text-lg md:text-xl">
+                          <p className="text-[#d4d4d4] leading-relaxed text-lg md:text-xl">
                             <TypewriterText text="Stands represent physical manifestations of psychological willpower. In Beyond Bizarre, Stand combat introduces a dual fighting layer where toggling your Stand (E) alters your frame data, extends hitboxes, enables remote pilot maneuvering, and unlocks high-frequency barrage clashes." delay={100} />
                           </p>
                         </CodexBox>
         
                         <div id="stand-combat-switcher" className="scroll-mt-24">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#c084fc] tracking-widest uppercase mb-6 border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#ececec] tracking-widest uppercase mb-6 border-b border-[#2a2a2a] pb-3">
                               Interactive Stand Combat Variations
                             </h3>
                           </FadeScaleIn>
@@ -3397,7 +3342,7 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
         
                         <div className="space-y-8">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#c084fc] tracking-widest uppercase border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#ececec] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">
                               Deep Stand Mechanics Breakdown
                             </h3>
                           </FadeScaleIn>
@@ -3405,52 +3350,52 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div id="stand-on-off" className="scroll-mt-24">
                             <CodexBox title="1. Stand-On vs Stand-Off Modes" badge="STANCE SYSTEM">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Toggling your Stand (E) switches between nimble human strikes and heavy spectral attacks. Stand-On grants extra range and armor, while Stand-Off boosts raw movement speed." />
                               </p>
-                              <div className="p-3 bg-[#13091c] border border-[#2e1840] text-xs font-mono space-y-1">
-                                <div className="text-[#c084fc]">• Summon Startup: 0.15s</div>
-                                <div className="text-[#c084fc]">• Reach Multiplier: +3.5 Studs</div>
-                                <div className="text-[#c084fc]">• Guard Cap: +30% Resilience</div>
+                              <div className="p-3 bg-[#0e0e0e] border border-[#1a1a1a] text-xs font-mono space-y-1">
+                                <div className="text-[#ececec]">• Summon Startup: 0.15s</div>
+                                <div className="text-[#ececec]">• Reach Multiplier: +3.5 Studs</div>
+                                <div className="text-[#ececec]">• Guard Cap: +30% Resilience</div>
                               </div>
                             </CodexBox>
                             </div>
         
                             <div id="barrage-clash" className="scroll-mt-24">
                             <CodexBox title="2. Barrages & Clash Dynamics" badge="BARRAGE SYSTEM">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Unleash rapid multi-punch strings. When two barrages hit simultaneously, a high-intensity Barrage Clash begins, requiring QTE inputs to overpower opponent Heat." />
                               </p>
-                              <div className="p-3 bg-[#13091c] border border-[#2e1840] text-xs font-mono space-y-1">
-                                <div className="text-[#c084fc]">• Hit Rate: 18 Strikes / second</div>
-                                <div className="text-[#c084fc]">• Heat Generation: +1.5 per hit</div>
-                                <div className="text-[#c084fc]">• Clash Drain: Equalized Heat</div>
+                              <div className="p-3 bg-[#0e0e0e] border border-[#1a1a1a] text-xs font-mono space-y-1">
+                                <div className="text-[#ececec]">• Hit Rate: 18 Strikes / second</div>
+                                <div className="text-[#ececec]">• Heat Generation: +1.5 per hit</div>
+                                <div className="text-[#ececec]">• Clash Drain: Equalized Heat</div>
                               </div>
                             </CodexBox>
                             </div>
         
                             <div id="remote-pilot" className="scroll-mt-24">
                             <CodexBox title="3. Remote Pilot Mode" badge="LONG-RANGE PROJECTION">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Detach your Stand to fly up to 120 studs away. Ideal for ambushes and scouting, but leaves your physical user body defenseless against counter-attacks." />
                               </p>
-                              <div className="p-3 bg-[#13091c] border border-[#2e1840] text-xs font-mono space-y-1">
-                                <div className="text-[#c084fc]">• Max Radius: 120 Studs</div>
-                                <div className="text-[#c084fc]">• Pilot Speed: 32 Studs/s</div>
-                                <div className="text-[#c084fc]">• Damage Share: 100% to User</div>
+                              <div className="p-3 bg-[#0e0e0e] border border-[#1a1a1a] text-xs font-mono space-y-1">
+                                <div className="text-[#ececec]">• Max Radius: 120 Studs</div>
+                                <div className="text-[#ececec]">• Pilot Speed: 32 Studs/s</div>
+                                <div className="text-[#ececec]">• Damage Share: 100% to User</div>
                               </div>
                             </CodexBox>
                             </div>
         
                             <div id="stand-awakening" className="scroll-mt-24">
                             <CodexBox title="4. Stand Awakenings & Requiem" badge="ULTIMATE FORM">
-                              <p className="text-sm text-[#c7c2b5] leading-relaxed mb-4">
+                              <p className="text-sm text-[#d4d4d4] leading-relaxed mb-4">
                                 <TypewriterText text="Reaching 100% Heat during max Overdrive activates Stand Awakening. Grants massive spectral aura, removes barrage cooldowns, and increases global damage by +35%." />
                               </p>
-                              <div className="p-3 bg-[#13091c] border border-[#2e1840] text-xs font-mono space-y-1">
-                                <div className="text-[#c084fc]">• Duration: 15.0 Seconds</div>
-                                <div className="text-[#c084fc]">• Cooldown Reduct: 50% Global</div>
-                                <div className="text-[#c084fc]">• Immunity: Frame Invulnerability</div>
+                              <div className="p-3 bg-[#0e0e0e] border border-[#1a1a1a] text-xs font-mono space-y-1">
+                                <div className="text-[#ececec]">• Duration: 15.0 Seconds</div>
+                                <div className="text-[#ececec]">• Cooldown Reduct: 50% Global</div>
+                                <div className="text-[#ececec]">• Immunity: Frame Invulnerability</div>
                               </div>
                             </CodexBox>
                             </div>
@@ -3485,9 +3430,9 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
             <CodexBox 
               title="Ascension & Growth"
               badge="PROGRESSION OVERVIEW"
-              accentColor="border-l-4 border-l-[#34d399] border-[#2a2418]"
+              accentColor="border-l-4 border-l-[#34d399] border-[#2a2a2a]"
             >
-              <p className="text-[#c7c2b5] leading-relaxed text-lg md:text-xl">
+              <p className="text-[#d4d4d4] leading-relaxed text-lg md:text-xl">
                 <TypewriterText text="True power is earned. Shape your combat style by investing in core attributes and unlocking specialized nodes in the skill tree. Your build dictates your survivability, damage output, and the utility of your Stand." delay={200} />
               </p>
             </CodexBox>
@@ -3505,19 +3450,19 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                     onClick={() => setSelectedStatId(stat.id)}
                     className={`w-full text-left p-4 border transition-all duration-300 flex items-center justify-between group ${
                       selectedStatId === stat.id 
-                        ? 'bg-[#1c1a24] border-[#c3a35e] shadow-[0_0_15px_rgba(195,163,94,0.15)]' 
-                        : 'bg-[#0a0a0d] border-[#2a2418] hover:border-[#3d3423]'
+                        ? 'bg-[#101010] border-[#c5a059] shadow-[0_0_15px_rgba(197,160,89,0.15)]' 
+                        : 'bg-[#080808] border-[#2a2a2a] hover:border-[#444444]'
                     }`}
                   >
                     <div className="flex items-center space-x-3">
-                      <div className={`p-2 border transition-colors ${selectedStatId === stat.id ? 'bg-[#c3a35e] text-black border-[#c3a35e]' : 'bg-[#14121a] border-[#3d3322] text-[#e6c278] group-hover:text-white'}`}>
+                      <div className={`p-2 border transition-colors ${selectedStatId === stat.id ? 'bg-[#c5a059] text-black border-[#c5a059]' : 'bg-[#0b0b0b] border-[#444444] text-[#e6c278] group-hover:text-white'}`}>
                         {stat.icon}
                       </div>
-                      <span className={`font-['Gilda_Display',serif] text-lg transition-colors ${selectedStatId === stat.id ? 'text-[#c3a35e]' : 'text-[#8a857a] group-hover:text-[#c7c2b5]'}`}>
+                      <span className={`font-['Gilda_Display',serif] text-lg transition-colors ${selectedStatId === stat.id ? 'text-[#c5a059]' : 'text-[#9a9a9a] group-hover:text-[#d4d4d4]'}`}>
                         {stat.name}
                       </span>
                     </div>
-                    <ChevronRight className={`w-4 h-4 transition-transform ${selectedStatId === stat.id ? 'text-[#c3a35e] translate-x-1' : 'text-[#3d3322]'}`} />
+                    <ChevronRight className={`w-4 h-4 transition-transform ${selectedStatId === stat.id ? 'text-[#c5a059] translate-x-1' : 'text-[#444444]'}`} />
                   </button>
                 ))}
               </div>
@@ -3542,12 +3487,12 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
             {/* SECTION 2: SKILL TREE BRANCHES */}
                         <div id="progression-skill-tree" className="scroll-mt-24 space-y-6">
                           <FadeScaleIn delay={100}>
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[#2a2418] pb-3 gap-4">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-[#2a2a2a] pb-3 gap-4">
                               <div>
                                 <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase">
                                   Skill Tree & Node Mastery
                                 </h3>
-                                <p className="text-xs font-mono text-[#8a857a]">
+                                <p className="text-xs font-mono text-[#9a9a9a]">
                                   Unlock combat perks and move variations by spending Skill Points earned per level.
                                 </p>
                               </div>
@@ -3560,8 +3505,8 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                                     onClick={() => setActiveBranch(branch)}
                                     className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider border transition-all ${
                                       activeBranch === branch
-                                        ? 'bg-[#1c1810] text-[#e6c278] border-[#c3a35e]'
-                                        : 'bg-[#09090c] text-[#716c62] border-[#221e15] hover:text-[#a09a8e]'
+                                        ? 'bg-[#101010] text-[#e6c278] border-[#c5a059]'
+                                        : 'bg-[#060606] text-[#7c7c7c] border-[#151515] hover:text-[#a8a8a8]'
                                     }`}
                                   >
                                     {branch}
@@ -3581,27 +3526,27 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                                   title={node.title} 
                                   subtitle={`Tier ${node.tier} Node | Cost: ${node.cost} SP`}
                                   badge={node.unlocked ? "UNLOCKED" : "LOCKED"}
-                                  accentColor={node.unlocked ? "border-[#c3a35e]/50 hover:border-[#c3a35e]" : "border-[#2a2418] opacity-75"}
+                                  accentColor={node.unlocked ? "border-[#c5a059]/50 hover:border-[#c5a059]" : "border-[#2a2a2a] opacity-75"}
                                 >
                                   <div className="flex items-center justify-between mb-3">
-                                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#14121a] border border-[#2a2418] text-[#e6c278]">
+                                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 bg-[#0b0b0b] border border-[#2a2a2a] text-[#e6c278]">
                                       Branch: {node.treeBranch}
                                     </span>
                                     {node.unlocked ? (
                                       <Unlock className="w-4 h-4 text-[#e6c278]" />
                                     ) : (
-                                      <Lock className="w-4 h-4 text-[#8a857a]" />
+                                      <Lock className="w-4 h-4 text-[#9a9a9a]" />
                                     )}
                                   </div>
             
-                                  <p className="text-xs text-[#b8b3a8] leading-relaxed mb-4">
+                                  <p className="text-xs text-[#bcbcbc] leading-relaxed mb-4">
                                     {node.description}
                                   </p>
             
-                                  <div className="border-t border-[#2a2418] pt-3 space-y-1">
-                                    <span className="text-[10px] font-mono text-[#8a857a] uppercase block">Passive Benefits:</span>
+                                  <div className="border-t border-[#2a2a2a] pt-3 space-y-1">
+                                    <span className="text-[10px] font-mono text-[#9a9a9a] uppercase block">Passive Benefits:</span>
                                     {node.perks.map((perk, idx) => (
-                                      <div key={idx} className="text-xs font-mono text-[#c7c2b5] flex items-center space-x-1.5">
+                                      <div key={idx} className="text-xs font-mono text-[#d4d4d4] flex items-center space-x-1.5">
                                         <span className="text-[#e6c278]">•</span>
                                         <span>{perk}</span>
                                       </div>
@@ -3613,9 +3558,9 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                         </div>
             
                         {/* SECTION 3: PRESTIGE & BREAKTHROUGH SYSTEM */}
-                        <div id="progression-prestige" className="scroll-mt-24 space-y-6 border-t border-[#2a2418] pt-8">
+                        <div id="progression-prestige" className="scroll-mt-24 space-y-6 border-t border-[#2a2a2a] pt-8">
                           <FadeScaleIn delay={100}>
-                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2418] pb-3">
+                            <h3 className="text-3xl font-['Cormorant_Upright',serif] font-bold text-[#e6c278] tracking-widest uppercase border-b border-[#2a2a2a] pb-3">
                               Prestige Breakthrough Tiers
                             </h3>
                           </FadeScaleIn>
@@ -3623,10 +3568,10 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <CodexBox title="Prestige I: Awakened Spirit" badge="TIER I">
                               <div className="space-y-3">
-                                <p className="text-xs text-[#b8b3a8] leading-relaxed">
+                                <p className="text-xs text-[#bcbcbc] leading-relaxed">
                                   Resets character level from 100 to 1, raising stat cap per attribute from 100 to 110. Unlocks Golden Critical Arts.
                                 </p>
-                                <div className="bg-[#0a0a0d] p-2.5 border border-[#2a2418] text-xs font-mono text-[#e6c278]">
+                                <div className="bg-[#080808] p-2.5 border border-[#2a2a2a] text-xs font-mono text-[#e6c278]">
                                   +10 Stat Cap Increase | Golden QTE
                                 </div>
                               </div>
@@ -3634,10 +3579,10 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
             
                             <CodexBox title="Prestige III: Requiem Bond" badge="TIER III">
                               <div className="space-y-3">
-                                <p className="text-xs text-[#b8b3a8] leading-relaxed">
+                                <p className="text-xs text-[#bcbcbc] leading-relaxed">
                                   Deepens spiritual sync with your Stand. Increases Stand Barrage clash power by +25% and grants instant Heat regeneration on Parry.
                                 </p>
-                                <div className="bg-[#0a0a0d] p-2.5 border border-[#2a2418] text-xs font-mono text-[#e6c278]">
+                                <div className="bg-[#080808] p-2.5 border border-[#2a2a2a] text-xs font-mono text-[#e6c278]">
                                   +25% Clash Power | Parry Heat Regen
                                 </div>
                               </div>
@@ -3645,10 +3590,10 @@ Some stands/specs may have beatdowns, some may have large aoe’s, some may have
             
                             <CodexBox title="Prestige V: Overdrive Zenith" badge="MAX TIER">
                               <div className="space-y-3">
-                                <p className="text-xs text-[#b8b3a8] leading-relaxed">
+                                <p className="text-xs text-[#bcbcbc] leading-relaxed">
                                   The pinnacle of martial mastery. Permanently unlocks the Joestar's Determination passive trait and grants 100% status immunity in Overdrive.
                                 </p>
-                                <div className="bg-[#0a0a0d] p-2.5 border border-[#2a2418] text-xs font-mono text-[#e6c278]">
+                                <div className="bg-[#080808] p-2.5 border border-[#2a2a2a] text-xs font-mono text-[#e6c278]">
                                   Status Immunity | Zenith Title & Aura
                                 </div>
                               </div>

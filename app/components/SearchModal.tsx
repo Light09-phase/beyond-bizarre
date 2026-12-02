@@ -1569,6 +1569,7 @@ export default function SearchModal({
             }}
             className="fixed top-[15%] left-1/2 z-50 w-full max-w-2xl -translate-x-1/2 overflow-hidden rounded-xl border border-white/10 bg-[#0c0c0c] shadow-2xl"
           >
+            <div aria-hidden className="bb-grad h-[2px] w-full" />
             {/* SEARCH INPUT */}
             <div className="flex items-center border-b border-white/10 px-4 py-4">
               <Search className="mr-3 h-5 w-5 text-zinc-400" />

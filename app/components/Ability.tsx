@@ -16,6 +16,7 @@ import {
   ExternalLink as ExternalLinkIcon
 } from 'lucide-react';
 import { readEditFlag, registerStandsToolbar } from '@/app/lib/editAuth';
+import { SliceIn as FadeScaleIn, MangaBackdrop, MangaHeader, Tilt, SfxBurst, MangaPanel, StandStatWheel, gradeFor, FloatingPanels3D, MangaPageBackground, validArt } from './MangaFX';
 
 // ============================================================================
 // ANIMATION & SCROLL UTILITIES
@@ -41,24 +42,6 @@ function useVisibility(rootMargin = "0px") {
   return [ref as any, isVisible] as const;
 }
 
-const FadeScaleIn: React.FC<{ children: React.ReactNode; delay?: number; className?: string }> = ({
-  children,
-  delay = 0,
-  className = "",
-}) => {
-  const [ref, isVisible] = useVisibility("-40px 0px");
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out transform ${
-        isVisible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-8"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
 
 const ScrollBackground: React.FC<{ activeOpacity?: string; className?: string }> = ({
   activeOpacity = "opacity-100",
@@ -376,12 +359,12 @@ const MediaStage: React.FC<MediaStageProps> = ({
   videos,
   variant = 'plate',
   className = '',
-  stageClassName = 'bg-[#121216]',
-  barClassName = 'bg-[#070709] border-t border-[#2a2418]',
-  buttonClassName = 'w-14 h-14 border-[#c3a35e] text-[#c3a35e] group-hover:bg-[#c3a35e] group-hover:text-black',
+  stageClassName = 'bg-[#0e0e0e]',
+  barClassName = 'bg-[#050505] border-t border-[#2a2a2a]',
+  buttonClassName = 'w-14 h-14 border-[#c5a059] text-[#c5a059] group-hover:bg-[#c5a059] group-hover:text-black',
   iconClassName = 'w-6 h-6',
-  tabActiveClassName = 'bg-[#1c1a24] text-[#e6c278] border-[#c3a35e] shadow-[0_0_10px_rgba(195,163,94,0.3)]',
-  tabIdleClassName = 'bg-[#0e0d12] text-[#716c62] border-[#221e15] hover:text-[#a09a8e] hover:border-[#3d3423]',
+  tabActiveClassName = 'bg-[#101010] text-[#e6c278] border-[#c5a059] shadow-[0_0_10px_rgba(197,160,89,0.3)]',
+  tabIdleClassName = 'bg-[#0a0a0a] text-[#7c7c7c] border-[#151515] hover:text-[#a8a8a8] hover:border-[#444444]',
   background,
   overlays,
 }) => {
@@ -463,7 +446,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
 
   const timeLabel = media ? `${formatTime(media.start)}${media.end ? `–${formatTime(media.end)}` : ''}` : '';
   const chipCls =
-    'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono border border-[#3d3423] bg-[#14121a] text-[#e6c278]';
+    'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono border border-[#444444] bg-[#0b0b0b] text-[#e6c278]';
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -525,9 +508,9 @@ const MediaStage: React.FC<MediaStageProps> = ({
 
         {media?.kind === 'link' && !forceEmbed && (
           <div className="relative z-10 flex flex-col items-center gap-2 px-4 text-center">
-            <ExternalLinkIcon className="w-6 h-6 text-[#8a857a]" />
-            <span className="text-[11px] font-mono text-[#b8b3a8] break-all">{media.provider}</span>
-            <span className="text-[10px] font-mono text-[#716c62]">Not a known video host — it may refuse to embed.</span>
+            <ExternalLinkIcon className="w-6 h-6 text-[#9a9a9a]" />
+            <span className="text-[11px] font-mono text-[#bcbcbc] break-all">{media.provider}</span>
+            <span className="text-[10px] font-mono text-[#7c7c7c]">Not a known video host — it may refuse to embed.</span>
             <div className="flex flex-wrap justify-center gap-2">
               <a
                 href={media.openUrl?.(media.start)}
@@ -576,7 +559,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
                   type="button"
                   onClick={jumpToStart}
                   title="Restart this reference at its timestamp"
-                  className={`${chipCls} hover:text-white hover:border-[#c3a35e] transition-colors`}
+                  className={`${chipCls} hover:text-white hover:border-[#c5a059] transition-colors`}
                 >
                   <ClockIcon className="w-3 h-3" />
                   Jump to {timeLabel}
@@ -593,7 +576,7 @@ const MediaStage: React.FC<MediaStageProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Open the original link"
-                className={`${chipCls} text-[#8a857a] hover:text-white transition-colors`}
+                className={`${chipCls} text-[#9a9a9a] hover:text-white transition-colors`}
               >
                 <ExternalLinkIcon className="w-3 h-3" />
                 Open
@@ -641,6 +624,23 @@ interface Move {
   variants?: Move[];    // each variant is a full Move with its own description, video and optional finisher
 }
 
+interface StandStats {
+  power: number;
+  speed: number;
+  range: number;
+  durability: number;
+  precision: number;
+  potential: number;
+}
+const STAT_META: { key: keyof StandStats; label: string; meaning: string }[] = [
+  { key: 'power', label: 'Power', meaning: 'How hard it hits. Its raw damage output.' },
+  { key: 'speed', label: 'Speed', meaning: 'How fast it moves and strikes.' },
+  { key: 'range', label: 'Range', meaning: 'How far from the user it can fight effectively.' },
+  { key: 'durability', label: 'Durability', meaning: 'How much punishment it can absorb.' },
+  { key: 'precision', label: 'Precision', meaning: 'How accurately it can land exactly what it aims for.' },
+  { key: 'potential', label: 'Potential', meaning: 'How far it can still grow. Its skill ceiling.' },
+];
+
 interface Stand {
   id: string;
   name: string;
@@ -658,6 +658,9 @@ interface Stand {
   awakeningMoves?: Move[];
   pfpSrc?: string;      // NEW: Individually insert Stand PFP path
   fullArtSrc?: string;  // NEW: Individually insert Stand Full Art path
+  stats?: Partial<StandStats>; // 0-100 each; shown on the stand profile (set in edit mode)
+  pagePanels?: string[]; // up to 6 image links for the manga-page background panels (set in edit mode)
+  render3dSrc?: string; // video of the in-game 3D render (the 2D / 3D switch on the portrait)
 }
 
 interface CodexBoxProps {
@@ -1619,9 +1622,9 @@ function useStandsData() {
 }
 
 const inputCls =
-  "w-full bg-[#14121a] border border-dashed border-[#3d3423] text-[#e6c278] text-sm px-2 py-1.5 font-mono focus:outline-none focus:border-[#c3a35e]";
+  "w-full bg-[#0b0b0b] border border-dashed border-[#444444] text-[#e6c278] text-sm px-2 py-1.5 font-mono focus:outline-none focus:border-[#c5a059]";
 const smallBtnCls =
-  "px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider border border-[#3d3423] text-[#e6c278] bg-[#14121a] hover:border-[#c3a35e] transition-colors";
+  "px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider border border-[#444444] text-[#e6c278] bg-[#0b0b0b] hover:border-[#c5a059] transition-colors";
 
 const EditField: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({
   label,
@@ -1629,7 +1632,7 @@ const EditField: React.FC<{ label: string; children: React.ReactNode; className?
   className = "",
 }) => (
   <label className={`block ${className}`}>
-    <span className="block text-[10px] font-mono uppercase tracking-widest text-[#8a857a] mb-1">{label}</span>
+    <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a] mb-1">{label}</span>
     {children}
   </label>
 );
@@ -1684,33 +1687,31 @@ const CodexBox: React.FC<CodexBoxProps> = ({
   subtitle,
   badge,
   children,
-  accentColor = "border-[#2a2418] hover:border-[#c3a35e]",
+  accentColor = "border-[#2a2a2a] hover:border-[#c5a059]",
   className = "",
 }) => {
   return (
     <FadeScaleIn className={className}>
-      <div
-        className={`group relative bg-[#0a0a0d] border ${accentColor} transition-all duration-300 transform hover:-translate-y-1 hover:scale-[1.01] hover:shadow-[0_0_25px_rgba(195,163,94,0.18)] p-6 rounded-sm overflow-hidden h-full`}
-      >
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c3a35e]/40 to-transparent group-hover:via-[#c3a35e] transition-all duration-500" />
+      <Tilt className={`group relative bg-[#080808] border ${accentColor} transition-all duration-300 hover:shadow-[0_0_25px_rgba(197,160,89,0.18)] p-6 rounded-sm overflow-hidden h-full`}>
+        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#c5a059]/40 to-transparent group-hover:via-[#c5a059] transition-all duration-500" />
 
         {(title || badge) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#2a2418] group-hover:border-[#3d3423] transition-colors">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#2a2a2a] group-hover:border-[#444444] transition-colors">
             <div>
               <h4 className="text-xl md:text-2xl font-['Gilda_Display',serif] text-[#e6c278] group-hover:text-white transition-colors tracking-wide">
                 {title}
               </h4>
-              {subtitle && <span className="text-xs font-mono text-[#8a857a] block mt-0.5">{subtitle}</span>}
+              {subtitle && <span className="text-xs font-mono text-[#9a9a9a] block mt-0.5">{subtitle}</span>}
             </div>
             {badge && (
-              <span className="self-start sm:self-auto bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] group-hover:border-[#d9181b] text-xs font-mono px-2.5 py-1 transition-colors">
+              <span className="self-start sm:self-auto bg-[#101010] text-[#e6c278] border border-[#444444] group-hover:border-[#d9181b] text-xs font-mono px-2.5 py-1 transition-colors">
                 {badge}
               </span>
             )}
           </div>
         )}
         {children}
-      </div>
+      </Tilt>
     </FadeScaleIn>
   );
 };
@@ -1754,21 +1755,21 @@ const HEX_GRID_STYLES = `
 }
 `;
 
-const StandHex: React.FC<{ stand: Stand; onSelect: (s: Stand) => void }> = ({ stand, onSelect }) => {
+const StandHex: React.FC<{ stand: Stand; onSelect: (s: Stand) => void; i?: number }> = ({ stand, onSelect, i = 0 }) => {
   return (
     <button
       type="button"
       onClick={() => onSelect(stand)}
       aria-label={`Open ${stand.name} — ${stand.confirmed ? 'confirmed' : 'unconfirmed'}`}
-      className={`hex-tile group outline-none transition-[filter] duration-300 hover:z-20 focus-visible:z-20 hover:drop-shadow-[0_0_18px_var(--stand-glow)] focus-visible:drop-shadow-[0_0_18px_var(--stand-glow)] ${
+      className={`hex-tile bb-hex-in group outline-none transition-[filter] duration-300 hover:z-20 focus-visible:z-20 hover:drop-shadow-[0_0_18px_var(--stand-glow)] focus-visible:drop-shadow-[0_0_18px_var(--stand-glow)] ${
         stand.confirmed ? '' : 'opacity-[0.72]'
       }`}
-      style={{ ['--stand-glow' as any]: stand.color }}
+      style={{ ['--stand-glow' as any]: stand.color, ['--i' as any]: i }}
     >
       <span
-        className="hex-clip absolute inset-0 bg-[#242019] transition-colors duration-300 group-hover:bg-[var(--stand-glow)] group-focus-visible:bg-[var(--stand-glow)]"
+        className="hex-clip absolute inset-0 bg-[#181818] transition-colors duration-300 group-hover:bg-[var(--stand-glow)] group-focus-visible:bg-[var(--stand-glow)]"
       />
-      <span className="hex-clip absolute inset-[2.5px] bg-[#0d0c10] flex flex-col items-center justify-center transition-transform duration-300 group-hover:scale-[1.04]">
+      <span className="hex-clip absolute inset-[2.5px] bg-[#0a0a0a] flex flex-col items-center justify-center transition-transform duration-300 group-hover:scale-[1.04]">
         
         {/* NEW FULL HEXAGON PFP - Updates conditionally if individual src is given */}
         <img 
@@ -1778,13 +1779,13 @@ const StandHex: React.FC<{ stand: Stand; onSelect: (s: Stand) => void }> = ({ st
         />
         
         {/* INVISIBLE TEXT CONTAINER WITH BACKGROUND BOX AND TYPEWRITER REVEAL */}
-        <div className="absolute z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#0a0a0d]/90 border border-[var(--stand-glow)] px-3 py-1 flex items-center justify-center shadow-lg">
+        <div className="absolute z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-[#080808]/90 border border-[var(--stand-glow)] px-3 py-1 flex items-center justify-center shadow-lg">
           <span className="font-['Cormorant_Upright',serif] text-[10px] sm:text-xs font-bold text-center leading-tight text-white typewriter-text">
             {stand.name}
           </span>
         </div>
         
-        {!stand.confirmed && <HelpCircle className="absolute bottom-2 w-4 h-4 text-[#8a857a] z-10 drop-shadow-md" />}
+        {!stand.confirmed && <HelpCircle className="absolute bottom-2 w-4 h-4 text-[#9a9a9a] z-10 drop-shadow-md" />}
       </span>
     </button>
   );
@@ -1802,20 +1803,20 @@ const PartHexSection: React.FC<{ part: StandPart; stands: Stand[]; onSelect: (s:
   return (
     <FadeScaleIn className="mb-20">
       <div className="flex items-center gap-4 mb-10">
-        <span className="h-px flex-1 bg-[#2a2418]" />
+        <span className="h-px flex-1 bg-[#2a2a2a]" />
         <h3 className="text-xl md:text-2xl font-['Cormorant_Upright',serif] font-bold uppercase tracking-[0.3em] text-[#e6c278] whitespace-nowrap text-center">
           {part}
-          <span className="block sm:inline text-[#8a857a] text-[11px] sm:text-sm tracking-widest font-mono normal-case sm:ml-3">
+          <span className="block sm:inline text-[#9a9a9a] text-[11px] sm:text-sm tracking-widest font-mono normal-case sm:ml-3">
             {PART_TITLES[part]}
           </span>
         </h3>
-        <span className="h-px flex-1 bg-[#2a2418]" />
+        <span className="h-px flex-1 bg-[#2a2a2a]" />
       </div>
 
       {stands.length === 0 ? (
-        <div className="border border-dashed border-[#2a2418] bg-[#0a0a0d]/60 py-14 text-center">
-          <Lock className="w-5 h-5 text-[#3d3728] mx-auto mb-3" />
-          <p className="font-mono text-xs uppercase tracking-widest text-[#5c584f]">
+        <div className="border border-dashed border-[#2a2a2a] bg-[#080808]/60 py-14 text-center">
+          <Lock className="w-5 h-5 text-[#3a3a3a] mx-auto mb-3" />
+          <p className="font-mono text-xs uppercase tracking-widest text-[#666666]">
             Archive Pending — No Stands Logged For This Part Yet
           </p>
         </div>
@@ -1825,8 +1826,8 @@ const PartHexSection: React.FC<{ part: StandPart; stands: Stand[]; onSelect: (s:
           <div className="pt-2">
             {rows.map((row, rIdx) => (
               <div key={rIdx} className={`hex-row ${rIdx % 2 === 1 ? 'hex-row-offset' : ''}`}>
-                {row.map((stand) => (
-                  <StandHex key={stand.id} stand={stand} onSelect={onSelect} />
+                {row.map((stand, cIdx) => (
+                  <StandHex key={stand.id} stand={stand} onSelect={onSelect} i={rIdx * PER_ROW + cIdx} />
                 ))}
               </div>
             ))}
@@ -2119,16 +2120,16 @@ function groupStandsVariants(stands: Stand[]): Stand[] {
 }
 
 const CardLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-[#7d8794] mb-1.5">{children}</span>
+  <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-[#8a8a8a] mb-1.5">{children}</span>
 );
 
 const PropPill: React.FC<{ label: string; on: boolean; onClick?: () => void }> = ({ label, on, onClick }) => {
   const cls = `inline-flex items-center gap-1.5 px-2 py-1 border font-mono text-[11px] ${
-    on ? 'border-[#c9a24a] bg-[#c9a24a] text-[#17120a]' : 'border-[#2a2418] bg-[#0d0c10] text-[#5c584f]'
+    on ? 'border-[#c5a059] bg-[#c5a059] text-[#0c0c0c]' : 'border-[#2a2a2a] bg-[#0a0a0a] text-[#666666]'
   } ${onClick ? 'cursor-pointer hover:border-[#e6c278] transition-colors' : ''}`;
   const inner = (
     <>
-      {on ? <Check className="w-3 h-3 text-[#17120a]" /> : <X className="w-3 h-3 text-[#ef4444]" />}
+      {on ? <Check className="w-3 h-3 text-[#0c0c0c]" /> : <X className="w-3 h-3 text-[#ef4444]" />}
       <span className={on || onClick ? '' : 'line-through'}>{label}</span>
     </>
   );
@@ -2147,7 +2148,7 @@ const SegRow: React.FC<{
   value: string;
   onChange: (id: string) => void;
 }> = ({ options, value, onChange }) => (
-  <div className="flex divide-x divide-[#2a2418]">
+  <div className="flex divide-x divide-[#2a2a2a]">
     {options.map((o) => (
       <button
         key={o.id}
@@ -2155,7 +2156,7 @@ const SegRow: React.FC<{
         title={o.title}
         onClick={() => onChange(o.id)}
         className={`flex-1 px-4 py-1.5 text-sm font-['Zen_Old_Mincho',serif] whitespace-nowrap transition-colors ${
-          value === o.id ? 'bg-[#2a2418] text-[#e6c278]' : 'text-[#8a857a] hover:text-[#c7c2b5]'
+          value === o.id ? 'bg-[#2a2a2a] text-[#e6c278]' : 'text-[#9a9a9a] hover:text-[#d4d4d4]'
         }`}
       >
         {o.label}
@@ -2176,20 +2177,20 @@ const VideoRefsEditor: React.FC<{
   const blankToUndef = (v: string) => (v.trim() === '' ? undefined : v);
   return (
     <div className="space-y-2">
-      <span className="block text-[10px] font-mono uppercase tracking-widest text-[#8a857a]">{label}</span>
+      <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">{label}</span>
       {refs.length === 0 && (
-        <p className="text-[11px] font-mono text-[#5c584f]">Nothing added yet — drop a file or paste a link above.</p>
+        <p className="text-[11px] font-mono text-[#666666]">Nothing added yet — drop a file or paste a link above.</p>
       )}
       {refs.map((r, i) => {
         const isImg = r.src.startsWith('data:');
         const m = r.src.trim() ? resolveVideoRef(r) : null;
         return (
-          <div key={i} className="border border-dashed border-[#3d3423] p-2 space-y-2">
+          <div key={i} className="border border-dashed border-[#444444] p-2 space-y-2">
             {isImg ? (
               <div className="flex items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={r.src} alt="" className="h-12 w-12 object-cover border border-[#3d3423]" />
-                <span className="text-[11px] font-mono text-[#c7c2b5]">
+                <img src={r.src} alt="" className="h-12 w-12 object-cover border border-[#444444]" />
+                <span className="text-[11px] font-mono text-[#d4d4d4]">
                   Embedded image · {Math.max(1, Math.round((r.src.length * 0.75) / 1024))} KB
                 </span>
               </div>
@@ -2226,7 +2227,7 @@ const VideoRefsEditor: React.FC<{
               )}
             </div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono text-[#716c62]">
+              <span className="text-[10px] font-mono text-[#7c7c7c]">
                 {m
                   ? `${m.provider}${m.start ? ` · starts ${formatTime(m.start)}` : ''}${
                       m.kind === 'embed' && !m.seekable ? ' · seek manually' : ''
@@ -2260,7 +2261,7 @@ const VideoRefsEditor: React.FC<{
 // Inline-edit building blocks
 // ----------------------------------------------------------------------------
 const editBox =
-  'bg-[#13110d] border border-dashed border-[#4a3f26] text-[#e6c278] px-2 py-1.5 focus:outline-none focus:border-[#c3a35e] placeholder:text-[#5c584f]';
+  'bg-[#0a0a0a] border border-dashed border-[#4d4d4d] text-[#e6c278] px-2 py-1.5 focus:outline-none focus:border-[#c5a059] placeholder:text-[#666666]';
 
 const normDraft = (s: string) => s.replace(/\r/g, '').trim().replace(/\n{3,}/g, '\n\n');
 
@@ -2491,12 +2492,12 @@ const MoveCard: React.FC<{
 
   return (
     <div
-      className={`bg-[#0a0a0d] border transition-colors ${
-        editing ? 'border-[#3d3423]' : 'border-[#2a2418] hover:border-[#3d3423]'
+      className={`bg-[#080808] border transition-colors ${
+        editing ? 'border-[#444444]' : 'border-[#2a2a2a] hover:border-[#444444]'
       }`}
     >
       {/* Header: slot badge + name (+ edit controls) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-[#2a2418] bg-[#0c0c10]">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-[#2a2a2a] bg-[#0c0c10]">
         {editing ? (
           <div className="flex flex-wrap items-center gap-3 min-w-0 flex-1">
             <DraftField
@@ -2507,7 +2508,7 @@ const MoveCard: React.FC<{
               className={`${editBox} w-28 text-center font-mono text-xs`}
             />
             {cur.held && (
-              <span className="font-['Cormorant_Upright',serif] italic text-sm text-[#c3a35e]">(Held)</span>
+              <span className="font-['Cormorant_Upright',serif] italic text-sm text-[#c5a059]">(Held)</span>
             )}
             <DraftField
               key={`title-${cur.id}-${shownTab}`}
@@ -2524,7 +2525,7 @@ const MoveCard: React.FC<{
               commitOnBlur
               className={`${editBox} w-16 text-center`}
             />
-            <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#8a857a]">
+            <label className="flex items-center gap-1.5 text-[11px] font-mono text-[#9a9a9a]">
               <input
                 type="checkbox"
                 checked={!!cur.held}
@@ -2559,23 +2560,23 @@ const MoveCard: React.FC<{
         ) : (
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             {head.key && (
-              <span className="inline-flex items-center justify-center min-w-[2.25rem] h-9 px-2 border border-[#3d3423] bg-[#14121a] font-mono text-xs text-[#e6c278] whitespace-nowrap">
+              <span className="inline-flex items-center justify-center min-w-[2.25rem] h-9 px-2 border border-[#444444] bg-[#0b0b0b] font-mono text-xs text-[#e6c278] whitespace-nowrap">
                 {head.key}
               </span>
             )}
             {cur.held && (
-              <span className="font-['Cormorant_Upright',serif] italic text-sm text-[#c3a35e]">(Held)</span>
+              <span className="font-['Cormorant_Upright',serif] italic text-sm text-[#c5a059]">(Held)</span>
             )}
             <h5 className="font-['Cormorant_Upright',serif] text-xl sm:text-2xl text-[#f0dfb2] tracking-wide leading-tight">
               {head.title}
             </h5>
             {head.stance && (
-              <span className="font-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border border-[#3d3423] text-[#8a857a]">
+              <span className="font-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 border border-[#444444] text-[#9a9a9a]">
                 {head.stance}
               </span>
             )}
             {head.mods.map((m, i) => (
-              <span key={i} className="font-mono text-[10px] px-1.5 py-0.5 border border-[#2a2418] bg-[#101014] text-[#c7c2b5]">
+              <span key={i} className="font-mono text-[10px] px-1.5 py-0.5 border border-[#2a2a2a] bg-[#0b0b0b] text-[#d4d4d4]">
                 {m}
               </span>
             ))}
@@ -2585,9 +2586,9 @@ const MoveCard: React.FC<{
         <div className="flex items-center gap-3 shrink-0">
           {!editing && head.icons && <span className="text-sm leading-none">{head.icons}</span>}
           {(variants.length > 0 || cur.hasFinisher || editing) && (
-            <div className="border border-[#3d3423] divide-y divide-[#2a2418] bg-[#0d0c10]">
+            <div className="border border-[#444444] divide-y divide-[#2a2a2a] bg-[#0a0a0a]">
               {(variants.length > 0 || editing) && (
-                <div className="flex divide-x divide-[#2a2418]">
+                <div className="flex divide-x divide-[#2a2a2a]">
                   {variants.length > 0 ? (
                     <SegRow
                       options={[{ id: '0', label: 'Base' }, ...variantOptions]}
@@ -2595,13 +2596,13 @@ const MoveCard: React.FC<{
                       onChange={(id) => setVariantIdx(Number(id))}
                     />
                   ) : (
-                    <span className="px-4 py-1.5 text-sm font-['Zen_Old_Mincho',serif] bg-[#2a2418] text-[#e6c278]">Base</span>
+                    <span className="px-4 py-1.5 text-sm font-['Zen_Old_Mincho',serif] bg-[#2a2a2a] text-[#e6c278]">Base</span>
                   )}
                   {editing && (
                     <button
                       type="button"
                       onClick={addVariant}
-                      className="px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-[#c3a35e] hover:bg-[#1c1810] whitespace-nowrap"
+                      className="px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-[#c5a059] hover:bg-[#101010] whitespace-nowrap"
                     >
                       + Variant
                     </button>
@@ -2609,7 +2610,7 @@ const MoveCard: React.FC<{
                 </div>
               )}
               {(cur.hasFinisher || editing) && (
-                <div className="flex divide-x divide-[#2a2418]">
+                <div className="flex divide-x divide-[#2a2a2a]">
                   {cur.hasFinisher ? (
                     <SegRow
                       options={[
@@ -2620,7 +2621,7 @@ const MoveCard: React.FC<{
                       onChange={(id) => setActiveTab(id as 'base' | 'finisher')}
                     />
                   ) : (
-                    <span className="px-4 py-1.5 text-sm font-['Zen_Old_Mincho',serif] bg-[#2a2418] text-[#e6c278]">Normal</span>
+                    <span className="px-4 py-1.5 text-sm font-['Zen_Old_Mincho',serif] bg-[#2a2a2a] text-[#e6c278]">Normal</span>
                   )}
                   {editing && !cur.hasFinisher && (
                     <button
@@ -2629,7 +2630,7 @@ const MoveCard: React.FC<{
                         commit({ ...cur, hasFinisher: true });
                         setActiveTab('finisher');
                       }}
-                      className="px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-[#c3a35e] hover:bg-[#1c1810] whitespace-nowrap"
+                      className="px-3 py-1.5 text-xs font-mono uppercase tracking-wider text-[#c5a059] hover:bg-[#101010] whitespace-nowrap"
                     >
                       + Finisher
                     </button>
@@ -2643,7 +2644,7 @@ const MoveCard: React.FC<{
 
       {/* Body: details left, media right */}
       <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="p-5 min-w-0 md:border-r border-[#2a2418]" key={`${cur.id}-${shownTab}`}>
+        <div className="p-5 min-w-0 md:border-r border-[#2a2a2a]" key={`${cur.id}-${shownTab}`}>
           <CardLabel>What it does</CardLabel>
           {editing ? (
             <DraftField
@@ -2710,7 +2711,7 @@ const MoveCard: React.FC<{
                     {hasOverride && (
                       <button
                         type="button"
-                        className="text-[10px] font-mono uppercase tracking-wider text-[#8a857a] hover:text-[#e6c278]"
+                        className="text-[10px] font-mono uppercase tracking-wider text-[#9a9a9a] hover:text-[#e6c278]"
                         onClick={() => commit({ ...cur, blockable: undefined, parryable: undefined, blockExtras: undefined })}
                       >
                         Reset to auto (from tags)
@@ -2719,7 +2720,7 @@ const MoveCard: React.FC<{
                   </>
                 ) : (
                   isBase &&
-                  cur.notes && <span className="text-xs italic text-[#8a857a] font-['Zen_Old_Mincho',serif]">{cur.notes}</span>
+                  cur.notes && <span className="text-xs italic text-[#9a9a9a] font-['Zen_Old_Mincho',serif]">{cur.notes}</span>
                 )}
               </div>
             </div>
@@ -2739,11 +2740,11 @@ const MoveCard: React.FC<{
           </div>
 
           {(otherPairs.length > 0 || editing) && (
-            <div className="mt-5 pt-4 border-t border-[#1c1912] flex flex-wrap items-center gap-x-6 gap-y-2">
+            <div className="mt-5 pt-4 border-t border-[#101010] flex flex-wrap items-center gap-x-6 gap-y-2">
               {otherPairs.map(([k, v], i) =>
                 editing ? (
                   <div key={`${k}-${i}`} className="flex items-center gap-1.5">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#7d8794] whitespace-nowrap">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#8a8a8a] whitespace-nowrap">
                       {statLabel(k)}
                     </span>
                     <DraftField
@@ -2754,7 +2755,7 @@ const MoveCard: React.FC<{
                     <button
                       type="button"
                       aria-label={`Remove ${k}`}
-                      className="text-[#8a857a] hover:text-[#ef4444] text-sm leading-none"
+                      className="text-[#9a9a9a] hover:text-[#ef4444] text-sm leading-none"
                       onClick={() => setDesc(removeStat(desc, (x) => x === k))}
                     >
                       ×
@@ -2762,7 +2763,7 @@ const MoveCard: React.FC<{
                   </div>
                 ) : (
                   <div key={i} className="flex items-baseline gap-2 min-w-0">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#7d8794] whitespace-nowrap">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-[#8a8a8a] whitespace-nowrap">
                       {statLabel(k)}
                     </span>
                     <span className="font-mono text-xs text-[#e6e2d4]">{v}</span>
@@ -2774,7 +2775,7 @@ const MoveCard: React.FC<{
                   <button
                     key={key}
                     type="button"
-                    className="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border border-dashed border-[#3d3423] text-[#8a857a] hover:text-[#e6c278] hover:border-[#c3a35e]"
+                    className="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border border-dashed border-[#444444] text-[#9a9a9a] hover:text-[#e6c278] hover:border-[#c5a059]"
                     onClick={() => setDesc(setStat(desc, (x) => x.toLowerCase() === key.toLowerCase(), key, dflt))}
                   >
                     + {key}
@@ -2792,7 +2793,7 @@ const MoveCard: React.FC<{
                   {body.tags.map((t, i) => (
                     <span
                       key={i}
-                      className="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border border-[#2a2418] bg-[#101014] text-[#9a9486]"
+                      className="font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 border border-[#2a2a2a] bg-[#0b0b0b] text-[#a0a0a0]"
                     >
                       {t}
                     </span>
@@ -2803,20 +2804,20 @@ const MoveCard: React.FC<{
           )}
         </div>
 
-        <div className="p-4 bg-[#08080b] border-t md:border-t-0 border-[#2a2418]">
+        <div className="p-4 bg-[#08080b] border-t md:border-t-0 border-[#2a2a2a]">
           <MediaStage
             key={`${cur.id}-${shownTab}`}
             videoSrc={videoSrc}
             posterSrc="INSERT STAND ART HERE/video-poster-placeholder.png"
             videos={extraVideos}
             variant="card"
-            stageClassName="bg-[#121116] border border-[#2a2418] group"
-            barClassName="mt-2 bg-[#0d0c10] border border-[#2a2418]"
-            tabActiveClassName="bg-[#2a2418] text-[#e6c278] border-[#c3a35e]"
-            tabIdleClassName="bg-[#101014] text-[#8a857a] border-[#221e15] hover:text-[#c7c2b5]"
+            stageClassName="bg-[#0c0c0c] border border-[#2a2a2a] group"
+            barClassName="mt-2 bg-[#0a0a0a] border border-[#2a2a2a]"
+            tabActiveClassName="bg-[#2a2a2a] text-[#e6c278] border-[#c5a059]"
+            tabIdleClassName="bg-[#0b0b0b] text-[#9a9a9a] border-[#151515] hover:text-[#d4d4d4]"
             background={
               <PlayCircle
-                className="w-8 h-8 text-[#3d3423] group-hover:text-[var(--stand-glow)] transition-colors absolute z-0"
+                className="w-8 h-8 text-[#444444] group-hover:text-[var(--stand-glow)] transition-colors absolute z-0"
                 style={{ ['--stand-glow' as any]: standColor }}
               />
             }
@@ -2841,8 +2842,8 @@ const MoveCard: React.FC<{
                 }}
                 className={`cursor-pointer border border-dashed px-3 py-5 text-center font-mono text-[11px] transition-colors ${
                   dragOver
-                    ? 'border-[#c3a35e] bg-[#1c1810] text-[#e6c278]'
-                    : 'border-[#4a3f26] bg-[#0d0c10] text-[#8a857a] hover:border-[#c3a35e] hover:text-[#c7c2b5]'
+                    ? 'border-[#c5a059] bg-[#101010] text-[#e6c278]'
+                    : 'border-[#4d4d4d] bg-[#0a0a0a] text-[#9a9a9a] hover:border-[#c5a059] hover:text-[#d4d4d4]'
                 }`}
               >
                 Drop images or GIFs here, or click to choose
@@ -2877,7 +2878,7 @@ const MoveCard: React.FC<{
                 hideAdd
               />
               <div>
-                <span className="block text-[10px] font-mono uppercase tracking-widest text-[#8a857a] mb-1">
+                <span className="block text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a] mb-1">
                   Main clip (file path, optional)
                 </span>
                 <DraftField
@@ -2894,8 +2895,8 @@ const MoveCard: React.FC<{
       </div>
 
       {editing && (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-[#3d3423] bg-[#0d0c10] px-5 py-3">
-          <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#8a857a]">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-dashed border-[#444444] bg-[#0a0a0a] px-5 py-3">
+          <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">
             <input
               type="checkbox"
               checked={!!cur.hasFinisher}
@@ -2906,7 +2907,7 @@ const MoveCard: React.FC<{
             />
             Has finisher
           </label>
-          <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#8a857a]">
+          <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">
             <input
               type="checkbox"
               checked={!!move.hasVariant}
@@ -2950,7 +2951,7 @@ const MoveCard: React.FC<{
 
 const InfoField: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <div className="p-4">
-    <div className="text-[10px] font-mono uppercase tracking-widest text-[#8a857a] mb-1.5">{label}</div>
+    <div className="text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a] mb-1.5">{label}</div>
     <div className="text-sm font-bold text-[#e6c278]">{children}</div>
   </div>
 );
@@ -2960,7 +2961,7 @@ const StandEditor: React.FC<{ stand: Stand; onChange: (s: Stand) => void; onDele
   onChange,
   onDelete,
 }) => (
-  <div className="mb-8 border border-dashed border-[#c3a35e]/60 bg-[#0d0c10] p-5 space-y-4">
+  <div className="mb-8 border border-dashed border-[#c5a059]/60 bg-[#0a0a0a] p-5 space-y-4">
     <div className="flex items-center justify-between">
       <span className="text-[10px] font-mono uppercase tracking-widest text-[#34d399]">Editing {stand.name || 'stand'}</span>
       <button
@@ -2984,7 +2985,7 @@ const StandEditor: React.FC<{ stand: Stand; onChange: (s: Stand) => void; onDele
       </EditField>
       <EditField label="Aura colour">
         <div className="flex gap-2">
-          <input type="color" className="h-9 w-12 bg-transparent border border-[#3d3423]" value={/^#[0-9a-f]{6}$/i.test(stand.color) ? stand.color : '#c3a35e'} onChange={(e) => onChange({ ...stand, color: e.target.value })} />
+          <input type="color" className="h-9 w-12 bg-transparent border border-[#444444]" value={/^#[0-9a-f]{6}$/i.test(stand.color) ? stand.color : '#c5a059'} onChange={(e) => onChange({ ...stand, color: e.target.value })} />
           <input className={inputCls} value={stand.color} onChange={(e) => onChange({ ...stand, color: e.target.value })} />
         </div>
       </EditField>
@@ -3012,7 +3013,7 @@ const StandEditor: React.FC<{ stand: Stand; onChange: (s: Stand) => void; onDele
       <EditField label="Full art path">
         <input className={inputCls} placeholder="/stands/art/star-platinum.png" value={stand.fullArtSrc || ''} onChange={(e) => onChange({ ...stand, fullArtSrc: e.target.value })} />
       </EditField>
-      <label className="flex items-end gap-2 pb-2 text-[10px] font-mono uppercase tracking-widest text-[#8a857a]">
+      <label className="flex items-end gap-2 pb-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">
         <input type="checkbox" checked={stand.confirmed} onChange={(e) => onChange({ ...stand, confirmed: e.target.checked })} />
         Confirmed
       </label>
@@ -3023,6 +3024,54 @@ const StandEditor: React.FC<{ stand: Stand; onChange: (s: Stand) => void; onDele
     <EditField label="Overview / description">
       <textarea rows={10} className={inputCls} value={stand.description || ''} onChange={(e) => onChange({ ...stand, description: e.target.value })} />
     </EditField>
+    <div>
+      <div className="mb-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">Stand stats (0-100, leave blank to skip)</div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        {STAT_META.map((m) => (
+          <EditField key={m.key} label={m.label}>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              className={inputCls}
+              value={stand.stats?.[m.key] ?? ''}
+              onChange={(e) => {
+                const raw = e.target.value;
+                const cur: Partial<StandStats> = { ...(stand.stats || {}) };
+                if (raw === '') delete cur[m.key];
+                else cur[m.key] = Math.max(0, Math.min(100, Number(raw)));
+                onChange({ ...stand, stats: Object.keys(cur).length ? cur : undefined });
+              }}
+            />
+          </EditField>
+        ))}
+      </div>
+    </div>
+
+    <EditField label="3D render video (in-game render, used by the 2D / 3D switch)">
+      <input className={inputCls} placeholder="ADD STAND 3D RENDER HERE" value={stand.render3dSrc || ''} onChange={(e) => onChange({ ...stand, render3dSrc: e.target.value })} />
+    </EditField>
+
+    <div>
+      <div className="mb-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">Manga page panel images (background of this profile, leave blank for a tinted blank panel)</div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <EditField key={i} label={`Panel ${i + 1}${i === 1 ? ' (defaults to Full Art)' : ''}`}>
+            <input
+              className={inputCls}
+              placeholder="ADD IMAGE HERE"
+              value={stand.pagePanels?.[i] || ''}
+              onChange={(e) => {
+                const next = [...(stand.pagePanels || [])];
+                while (next.length < 6) next.push('');
+                next[i] = e.target.value;
+                onChange({ ...stand, pagePanels: next.some((v) => v.trim()) ? next : undefined });
+              }}
+            />
+          </EditField>
+        ))}
+      </div>
+    </div>
   </div>
 );
 
@@ -3036,10 +3085,10 @@ const CopyMovesetPanel: React.FC<{
   const [what, setWhat] = useState<'all' | MoveKit>('all');
   const [replace, setReplace] = useState(false);
   return (
-    <div className="mb-5 border border-dashed border-[#c3a35e]/60 bg-[#0d0c10] p-4 space-y-3">
+    <div className="mb-5 border border-dashed border-[#c5a059]/60 bg-[#0a0a0a] p-4 space-y-3">
       <div>
         <h4 className="font-['Cormorant_Upright',serif] text-xl text-[#e6c278]">Copy moveset</h4>
-        <p className="text-xs font-mono text-[#8a857a]">Copy moves from another stand into {target.name || 'this stand'}.</p>
+        <p className="text-xs font-mono text-[#9a9a9a]">Copy moves from another stand into {target.name || 'this stand'}.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <EditField label="Copy from">
@@ -3062,7 +3111,7 @@ const CopyMovesetPanel: React.FC<{
           </select>
         </EditField>
       </div>
-      <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#8a857a]">
+      <label className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-[#9a9a9a]">
         <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
         Replace the existing moves in the target first
       </label>
@@ -3072,7 +3121,7 @@ const CopyMovesetPanel: React.FC<{
         </button>
         <button
           type="button"
-          className={`${smallBtnCls} !bg-[#c9a24a] !text-[#17120a]`}
+          className={`${smallBtnCls} !bg-[#c5a059] !text-[#0c0c0c]`}
           disabled={!sourceId}
           onClick={() => {
             onCopy(sourceId, what, replace);
@@ -3083,6 +3132,68 @@ const CopyMovesetPanel: React.FC<{
         </button>
       </div>
     </div>
+  );
+};
+
+const StandStatsPanel: React.FC<{ stand: Stand }> = ({ stand }) => {
+  const st = stand.stats;
+  const has = !!st && Object.keys(st).length > 0;
+  const vals = STAT_META.map((m) => st?.[m.key] ?? 0);
+  return (
+    <MangaPanel shape="c" accent={stand.color} delay={300} bodyClassName="p-6 px-9">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <span className="-skew-x-12 bg-white px-4 py-1">
+          <h4 className="block skew-x-12 font-p5 text-2xl uppercase tracking-wide text-black">Stand Stats</h4>
+        </span>
+        <span className="border border-[#444444] bg-[#101010] px-2.5 py-1 font-mono text-xs text-[#e6c278]">STAND DATA</span>
+      </div>
+
+      <div className="grid items-center gap-6 md:grid-cols-[240px_1fr]">
+        <div className="mx-auto h-60 w-60">
+          <StandStatWheel values={vals} color={stand.color} pending={!has} />
+        </div>
+        <div className="divide-y divide-[#2a2a2a]">
+          {STAT_META.map((m, i) => {
+            const v = st?.[m.key];
+            return (
+              <div key={m.key} className="py-2.5">
+                <div className="flex items-end justify-between gap-3">
+                  <span className="font-p5 text-lg uppercase tracking-wide text-white">{m.label}</span>
+                  <span className="flex items-end gap-3">
+                    <span className="font-mono text-xs text-[#9a9a9a]">{v === undefined ? '— / 100' : `${v} / 100`}</span>
+                    <span className="w-7 text-right font-p5 text-3xl leading-none" style={{ color: v === undefined ? '#444444' : stand.color }}>
+                      {v === undefined ? '?' : gradeFor(v)}
+                    </span>
+                  </span>
+                </div>
+                <div className="bb-bar mt-1.5">
+                  <div className="bb-bar-fill" style={{ ['--w' as any]: `${v ?? 0}%`, ['--bar' as any]: stand.color, ['--i' as any]: i }} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {!has && (
+        <p className="mt-4 font-mono text-[11px] uppercase tracking-widest text-[#9a9a9a]">
+          Stats not logged yet. Add them in edit mode (?edit=1) under this stand.
+        </p>
+      )}
+
+      <div className="mt-6 border-t-2 border-[#2a2a2a] pt-4">
+        <div className="mb-3 font-mono text-[10px] font-bold uppercase tracking-[0.3em] text-[#c5a059]">What the stats mean</div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3">
+          {STAT_META.map((m) => (
+            <div key={m.key}>
+              <div className="font-p5 text-base uppercase tracking-wide text-white">{m.label}</div>
+              <div className="text-xs leading-snug text-[#9a9a9a]">{m.meaning}</div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-[#666666]">Grades: A 80+ / B 60+ / C 40+ / D 20+ / E below 20</p>
+      </div>
+    </MangaPanel>
   );
 };
 
@@ -3100,9 +3211,11 @@ const StandDetailScreen: React.FC<{
   const visibleKits = kitsFor(stand);
   const moveCategory: MoveKit = visibleKits.includes(moveCategoryState) ? moveCategoryState : visibleKits[0];
   const [showCopy, setShowCopy] = useState(false);
+  const [view3d, setView3d] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    setView3d(false);
   }, [stand.id]);
 
   const kitKey = KIT_KEY[moveCategory];
@@ -3132,9 +3245,10 @@ const StandDetailScreen: React.FC<{
 
   return (
     <div className="animate-fadeIn">
+      <MangaPageBackground color={stand.color} standId={stand.id} images={stand.pagePanels} art={stand.fullArtSrc} />
       <button
         onClick={onBack}
-        className="flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-wider text-[#8a8578] bg-[#09090c] border border-[#1e1b24] hover:text-[#e6c278] hover:border-[#c3a35e] transition-all mb-8"
+        className="p5-slant mb-8 flex items-center gap-2 bg-white px-6 py-2 font-p5 text-base uppercase tracking-wide text-black transition-colors hover:bg-[#c5a059]"
       >
         <ChevronLeft className="w-4 h-4" />
         Back to Stand Registry
@@ -3146,125 +3260,195 @@ const StandDetailScreen: React.FC<{
         {/* LEFT COLUMN */}
         <div className="lg:col-span-8 space-y-6">
           
-          {/* Individual Status Header Replacing "Pending Reveal" */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#2a2418] bg-[#0a0a0d] divide-y sm:divide-y-0 divide-x-0 sm:divide-x divide-[#2a2418]">
-            <InfoField label="Rarity">
-              {stand.rarity ? (
-                stand.rarity
-              ) : (
-                <span className="flex items-center gap-1.5 text-[#8a857a] font-mono text-xs normal-case">
-                  <Lock className="w-3 h-3" /> Pending Reveal
-                </span>
-              )}
-            </InfoField>
-            
-            <InfoField label="Part">{stand.part} — {PART_TITLES[stand.part]}</InfoField>
-            
-            <InfoField label="Stand Type">
-              {stand.standType ? (
-                stand.standType
-              ) : (
-                <span className="flex items-center gap-1.5 text-[#8a857a] font-mono text-xs normal-case">
-                  <Lock className="w-3 h-3" /> Pending Reveal
-                </span>
-              )}
-            </InfoField>
-            
-            <InfoField label="Status">
-              <span className={stand.confirmed ? 'text-[#34d399]' : 'text-[#e6c278]'}>
-                {stand.confirmed ? 'Confirmed' : 'Unconfirmed'}
-              </span>
-            </InfoField>
-          </div>
-
-          <div
-            className="relative bg-[#0a0a0d] border border-[#2a2418] p-6"
-            style={{ borderLeftWidth: 4, borderLeftColor: stand.color }}
+          {/* Status strip: manga panel */}
+          <MangaPanel
+            shape="e"
+            accent={stand.color}
           >
-            <p className="text-xl md:text-2xl font-['Gilda_Display',serif] text-white italic leading-snug mb-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x-0 sm:divide-x divide-[#2a2a2a]">
+              <InfoField label="Rarity">
+                {stand.rarity ? (
+                  stand.rarity
+                ) : (
+                  <span className="flex items-center gap-1.5 text-[#9a9a9a] font-mono text-xs normal-case">
+                    <Lock className="w-3 h-3" /> Pending Reveal
+                  </span>
+                )}
+              </InfoField>
+
+              <InfoField label="Part">{stand.part} — {PART_TITLES[stand.part]}</InfoField>
+
+              <InfoField label="Stand Type">
+                {stand.standType ? (
+                  stand.standType
+                ) : (
+                  <span className="flex items-center gap-1.5 text-[#9a9a9a] font-mono text-xs normal-case">
+                    <Lock className="w-3 h-3" /> Pending Reveal
+                  </span>
+                )}
+              </InfoField>
+
+              <InfoField label="Status">
+                <span className={stand.confirmed ? 'text-[#34d399]' : 'text-[#e6c278]'}>
+                  {stand.confirmed ? 'Confirmed' : 'Unconfirmed'}
+                </span>
+              </InfoField>
+            </div>
+          </MangaPanel>
+
+          {/* Signature line: white screentone panel */}
+          <MangaPanel
+            shape="c"
+            tone="paper"
+            accent={stand.color}
+            delay={120}
+            bodyClassName="px-10 py-6"
+          >
+            <span className="absolute inset-y-0 left-0 w-2" style={{ background: stand.color }} />
+            <p className="mb-3 pl-3 font-['Gilda_Display',serif] text-xl italic leading-snug text-black md:text-3xl">
               &ldquo;{stand.quote}&rdquo;
             </p>
-            <span className="text-xs font-mono text-[#8a857a] uppercase tracking-widest">
-              Signature line — {PART_TITLES[stand.part]} Stand Data
+            <span className="ml-3 inline-block -skew-x-12 bg-black px-3 py-0.5">
+              <span className="block skew-x-12 font-mono text-[10px] uppercase tracking-widest text-white">
+                Signature line — {PART_TITLES[stand.part]} Stand Data
+              </span>
             </span>
-          </div>
+          </MangaPanel>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 bg-[#14121a] border border-[#2a2418] px-3 py-1.5 text-xs font-mono">
-              <span
-                className="w-3 h-3 rounded-full border border-white/20"
-                style={{ background: stand.color }}
-              />
-              <span className="text-[#8a857a] uppercase tracking-wider">Aura Colour</span>
-              <span className="text-[#e6c278]">{stand.color}</span>
+            <span className="inline-flex -skew-x-12 items-center gap-2 border-2 border-white bg-black px-3 py-1.5 font-mono text-xs shadow-[3px_3px_0_#c5a059]">
+              <span className="inline-flex skew-x-12 items-center gap-2">
+                <span className="h-3 w-3 rounded-full border border-white/30" style={{ background: stand.color }} />
+                <span className="uppercase tracking-wider text-[#9a9a9a]">Aura Colour</span>
+                <span className="text-[#e6c278]">{stand.color}</span>
+              </span>
             </span>
-            <span className="bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] text-xs font-mono px-2.5 py-1.5 uppercase tracking-wider">
-              Featured Arc: {PART_TITLES[stand.part]}
+            <span className="-skew-x-12 border-2 border-white bg-black px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-[#e6c278] shadow-[3px_3px_0_#c5a059]">
+              <span className="block skew-x-12">Featured Arc: {PART_TITLES[stand.part]}</span>
             </span>
-            <span className="bg-[#1c1a24] text-[#e6c278] border border-[#3d3423] text-xs font-mono px-2.5 py-1.5 uppercase tracking-wider">
-              {stand.confirmed ? 'Confirmed Playable' : 'Expected — Not Yet Confirmed'}
+            <span className="-skew-x-12 border-2 border-white bg-white px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-black shadow-[3px_3px_0_#c5a059]">
+              <span className="block skew-x-12">{stand.confirmed ? 'Confirmed Playable' : 'Expected — Not Yet Confirmed'}</span>
             </span>
           </div>
 
-          {/* Unique Description Replacing Generalized Note */}
-          <CodexBox title="Stand Overview" badge="CODEX ENTRY">
-            <p className="text-[#c7c2b5] leading-relaxed whitespace-pre-wrap">
+          {/* Overview: ink panel with speed lines */}
+          <MangaPanel
+            shape="d"
+            speed
+            accent={stand.color}
+            delay={240}
+            bodyClassName="p-6 pt-8"
+          >
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <span className="-skew-x-12 bg-white px-4 py-1">
+                <h4 className="block skew-x-12 font-p5 text-2xl uppercase tracking-wide text-black">Stand Overview</h4>
+              </span>
+              <span className="border border-[#444444] bg-[#101010] px-2.5 py-1 font-mono text-xs text-[#e6c278]">CODEX ENTRY</span>
+            </div>
+            <p className="whitespace-pre-wrap leading-relaxed text-[#d4d4d4]">
               {stand.description || "Desc Here"}
             </p>
-          </CodexBox>
+          </MangaPanel>
 
-          <div className="flex items-start gap-3 bg-[#1c1810] border border-[#3d3423] p-4">
-            <Info className="w-5 h-5 text-[#e6c278] flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-[#c7c2b5] leading-relaxed">
+          <StandStatsPanel stand={stand} />
+
+          <MangaPanel shape="b" accent={stand.color} delay={420} bodyClassName="flex items-start gap-3 p-4 pl-9">
+            <Info className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#e6c278]" />
+            <p className="text-sm leading-relaxed text-[#d4d4d4]">
               <strong className="text-[#e6c278]">{stand.confirmed ? 'Pre-launch note' : 'Unconfirmed note'}:</strong>{' '}
               {stand.confirmed
                 ? `${stand.name} is confirmed for ${stand.part}, and its official kit data is currently being built into the codex.`
                 : `${stand.name} hasn't been officially confirmed yet — it's expected based on current plans, but details may change before reveal.`}
             </p>
-          </div>
+          </MangaPanel>
 
         </div>
 
-        {/* RIGHT COLUMN — portrait plate */}
+        {/* RIGHT COLUMN: portrait panel */}
         <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-6 border border-[#2a2418] bg-[#0a0a0d] overflow-hidden">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-[#2a2418] bg-[#121116]">
+          <MangaPanel
+            shape="a"
+            speed
+            accent={stand.color}
+            delay={80}
+            className="lg:sticky lg:top-24"
+          >
+            <div className="flex items-center justify-between bg-black/70 px-3 py-2">
               <span
-                className={`text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 font-bold ${
-                  stand.confirmed ? 'bg-[#c3a35e] text-black' : 'bg-[#2a2418] text-[#e6c278] border border-[#3d3423]'
+                className={`px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest ${
+                  stand.confirmed ? 'bg-[#c5a059] text-black' : 'border border-[#444444] bg-[#2a2a2a] text-[#e6c278]'
                 }`}
               >
                 {stand.confirmed ? 'Confirmed' : 'Unconfirmed'}
               </span>
-              <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 border border-[#3d3423] text-[#e6c278]">
+              <span className="border border-[#444444] px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-[#e6c278]">
                 {stand.part}
               </span>
             </div>
 
-            <div className="relative aspect-[3/4] flex items-center justify-center bg-[#0d0c10] overflow-hidden">
-              <ScrollBackground
-                className="inset-0 bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:14px_14px]"
-                activeOpacity="opacity-15"
-              />
-              
-              {/* UNIQUE ART PLACEHOLDER - Updates conditionally if individual src is given */}
-              <img 
-                src={stand.fullArtSrc || `INSERT STAND ART HERE/${stand.id}.png`}
-                alt={`${stand.name} Full Art`}
-                className="relative z-10 w-full h-full object-cover"
-              />
-              
-              <div
-                className="absolute bottom-0 left-0 right-0 h-1.5 z-20"
-                style={{ background: stand.color }}
-              />
+            <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden bg-[#0a0a0a]">
+              {view3d ? (
+                <>
+                  <video
+                    key={stand.render3dSrc || 'none'}
+                    src={stand.render3dSrc || 'ADD STAND 3D RENDER HERE'}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="relative z-10 h-full w-full object-cover"
+                  />
+                  {(!stand.render3dSrc || /^ADD /i.test(stand.render3dSrc)) && (
+                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-[#c5a059] bg-[#0a0a0a]/90 p-6 text-center">
+                      <span className="font-p5 text-2xl uppercase tracking-wide text-white">ADD STAND 3D RENDER HERE</span>
+                      <span className="font-mono text-[10px] uppercase tracking-widest text-[#9a9a9a]">
+                        Paste the render video link in edit mode (?edit=1)
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <img
+                  src={stand.fullArtSrc || `INSERT STAND ART HERE/${stand.id}.png`}
+                  alt={`${stand.name} Full Art`}
+                  className="relative z-10 h-full w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+                />
+              )}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-1/3 bg-gradient-to-t from-black/80 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 z-20 h-1.5" style={{ background: stand.color }} />
             </div>
 
-            <div className="p-4 border-t border-[#2a2418]">
-              <h3 className="text-xl font-['Gilda_Display',serif] text-[#e6c278]">{stand.name}</h3>
-              <span className="text-xs font-mono text-[#8a857a]">{PART_TITLES[stand.part]}</span>
+            <div className="relative flex items-end justify-between gap-3 bg-black px-4 pb-4 pt-3">
+              <div>
+                <span className="-mt-8 mb-1 ml-1 inline-block -skew-x-12 bg-white px-4 py-1">
+                  <h3 className="block skew-x-12 font-p5 text-2xl uppercase tracking-wide text-black">{stand.name}</h3>
+                </span>
+                <span className="block font-mono text-xs text-[#9a9a9a]">{PART_TITLES[stand.part]}</span>
+              </div>
+
+              {/* 2D / 3D switch */}
+              <div className="flex shrink-0 items-center" data-no-site-edit>
+                {(['2D', '3D'] as const).map((m) => {
+                  const on = (m === '3D') === view3d;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => setView3d(m === '3D')}
+                      aria-pressed={on}
+                      className={`-skew-x-12 border-2 px-4 py-1 font-p5 text-lg uppercase tracking-wide transition-colors ${
+                        on
+                          ? 'border-white bg-[#c5a059] text-black'
+                          : 'border-[#444444] bg-black text-[#9a9a9a] hover:border-white hover:text-white'
+                      } ${m === '3D' ? '-ml-0.5' : ''}`}
+                    >
+                      <span className="block skew-x-12">{m}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </MangaPanel>
         </div>
       </div>
 
@@ -3275,22 +3459,22 @@ const StandDetailScreen: React.FC<{
         (stand.awakeningMoves && stand.awakeningMoves.length > 0)) && (
         <div className="relative left-1/2 w-screen -translate-x-1/2 px-4 md:px-10">
         <div className="mt-10 animate-fadeIn">
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-[#2a2418] pb-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-[#2a2a2a] pb-4 mb-6">
             <h3 className="text-2xl font-['Gilda_Display',serif] text-[#e6c278] flex items-center gap-3">
               <Swords className="w-5 h-5" />
               Combat Abilities
             </h3>
 
             {/* Tabs, centred */}
-            <div className="flex justify-self-center border border-[#2a2418] bg-[#0a0a0d] p-1">
+            <div className="flex justify-self-center border border-[#2a2a2a] bg-[#080808] p-1">
               {visibleKits.map((k) => (
                 <button
                   key={k}
                   onClick={() => setMoveCategory(k)}
                   className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all flex items-center gap-2 ${
                     moveCategory === k
-                      ? 'bg-[#1c1810] text-[#e6c278] border border-[#c3a35e]/30'
-                      : 'text-[#8a857a] hover:text-[#c7c2b5] border border-transparent'
+                      ? 'bg-[#101010] text-[#e6c278] border border-[#c5a059]/30'
+                      : 'text-[#9a9a9a] hover:text-[#d4d4d4] border border-transparent'
                   }`}
                 >
                   {k === 'awakening' && <Sparkles className="w-3 h-3" />}
@@ -3348,10 +3532,10 @@ const StandDetailScreen: React.FC<{
               ))
             ) : moveCategory === 'standon' ? (
               // Stand On is intentionally blank for now
-              <div className="min-h-[240px] bg-black border border-[#14120d]" />
+              <div className="min-h-[240px] bg-black border border-[#0a0a0a]" />
             ) : (
-              <div className="col-span-full border border-dashed border-[#2a2418] bg-[#0a0a0d]/60 py-10 text-center">
-                <p className="font-mono text-xs uppercase tracking-widest text-[#5c584f]">
+              <div className="col-span-full border border-dashed border-[#2a2a2a] bg-[#080808]/60 py-10 text-center">
+                <p className="font-mono text-xs uppercase tracking-widest text-[#666666]">
                   Moveset currently being documented
                 </p>
               </div>
@@ -3430,7 +3614,7 @@ const StandsSection: React.FC<{ initialStandId?: string | null }> = ({ initialSt
     let id = base;
     let n = 2;
     while (stands.some((s) => s.id === id)) id = `${base}-${n++}`;
-    setStands([...stands, { id, name, part: 'Part 3', quote: '', color: '#c3a35e', confirmed: false, moves: [] }]);
+    setStands([...stands, { id, name, part: 'Part 3', quote: '', color: '#c5a059', confirmed: false, moves: [] }]);
     setSelectedId(id);
   };
 
@@ -3448,13 +3632,14 @@ const StandsSection: React.FC<{ initialStandId?: string | null }> = ({ initialSt
         />
       ) : (
         <div className="animate-fadeIn">
+          <FloatingPanels3D />
           <CodexBox
             title="Stand Registry"
             badge="STAND DATA"
-            accentColor="border-l-4 border-l-[#c3a35e] border-[#2a2418]"
+            accentColor="border-l-4 border-l-[#c5a059] border-[#2a2a2a]"
             className="mb-14"
           >
-            <p className="text-sm sm:text-base text-[#c7c2b5] leading-relaxed">
+            <p className="text-sm sm:text-base text-[#d4d4d4] leading-relaxed">
               Every Stand featured in Beyond Bizarre, organized by the part it debuts in. Hover a cell to see its
               Stand aura colour, then click through to its full codex entry. Art is being logged in per-Stand as it's
               finalized — until then, each slot holds its place in the registry.
@@ -3485,14 +3670,14 @@ const PlaceholderSection: React.FC<{ title: string; badge: string; icon: React.R
   blurb,
 }) => (
   <div className="animate-fadeIn">
-    <CodexBox title={title} badge={badge} accentColor="border-l-4 border-l-[#c3a35e] border-[#2a2418]" className="mb-8">
-      <p className="text-sm sm:text-base text-[#c7c2b5] leading-relaxed">{blurb}</p>
+    <CodexBox title={title} badge={badge} accentColor="border-l-4 border-l-[#c5a059] border-[#2a2a2a]" className="mb-8">
+      <p className="text-sm sm:text-base text-[#d4d4d4] leading-relaxed">{blurb}</p>
     </CodexBox>
-    <div className="border border-dashed border-[#2a2418] bg-[#0a0a0d]/60 py-20 text-center">
-      <div className="w-12 h-12 mx-auto mb-4 bg-[#14121a] border border-[#3d3322] flex items-center justify-center">
+    <div className="border border-dashed border-[#2a2a2a] bg-[#080808]/60 py-20 text-center">
+      <div className="w-12 h-12 mx-auto mb-4 bg-[#0b0b0b] border border-[#444444] flex items-center justify-center">
         {icon}
       </div>
-      <p className="font-mono text-xs uppercase tracking-widest text-[#5c584f]">
+      <p className="font-mono text-xs uppercase tracking-widest text-[#666666]">
         Archive Pending — No {title} Logged Yet
       </p>
     </div>
@@ -3541,91 +3726,29 @@ export default function AbilitiesPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#050505] text-[#e0ded8] font-['Zen_Old_Mincho',serif] selection:bg-[#c3a35e] selection:text-black p-4 md:p-10 relative overflow-hidden">
-      <ScrollBackground
-        className="top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[600px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#322714]/30 via-[#050505]/95 to-transparent pointer-events-none -z-10"
-        activeOpacity="opacity-100"
+    <div className="bb-skin min-h-screen text-[#e0ded8] font-['Zen_Old_Mincho',serif] selection:bg-[#c5a059] selection:text-black px-4 pb-10 pt-20 md:px-10 md:pb-16 md:pt-24 relative overflow-hidden">
+      <MangaBackdrop />
+      <SfxBurst trigger={activeTab} />
+
+    <MangaHeader
+        kicker="Official Gameplay Unabridgment"
+        title="Special"
+        accent="Abilities"
+        blurb="Master the intricacies of Combat, Movement, Stand Combat, Progression Paths, and advanced mechanics in this complete tactical manual."
+        katakana="能力"
+        patch="v1.00.0 — Combat Systems & Mechanics"
+        wheel={[0.95, 0.8, 0.5, 0.9, 0.7, 0.85]}
       />
 
-    <header className="max-w-7xl mx-auto mb-4 relative border-b border-[#2a2418]">
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" />
-      <div className="flex flex-col md:flex-row items-center justify-between gap-4 py-4 px-6 border-b border-[#1c1912] bg-[#0a0a0d]">
-        <div className="flex items-center space-x-3">
-          <span className="w-3 h-3 bg-[#c3a35e] rotate-45 shadow-[0_0_15px_#c3a35e] animate-pulse" />
-          <span className="font-['Cormorant_Upright',serif] text-xl font-bold uppercase tracking-widest text-[#e6c278]">
-            Codex Registry // Vol. I
-          </span>
-        </div>
-        <div className="flex items-center space-x-6 text-xs font-mono text-[#8a857a]">
-          <span>SYSTEM VERSION: 1.0.0</span>
-          <span>STATUS: ACTIVE COMBAT</span>
-          <span className="text-[#c3a35e]">PHASE ZER0 INTERACTIVE</span>
-        </div>
-      </div>
-      
-      <div className="relative overflow-hidden bg-[#000000]">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" />
-        <ScrollBackground className="bg-[radial-gradient(#c3a35e_1px,transparent_1px)] [background-size:16px_16px]" activeOpacity="opacity-[0.09]" />
-
-        <div className="relative mx-auto max-w-7xl px-6 pb-8 pt-12 md:px-10">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="mb-4 flex items-center gap-3">
-                <span className="h-px w-8 bg-[#c3a35e]" />
-                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.4em] text-[#e6c278]">
-                  Official Gameplay Unabridgment
-                </span>
-              </div>
-
-              <FadeScaleIn delay={100}>
-                <h1 className="font-[var(--font-gloock)] text-5xl uppercase tracking-tight text-white md:text-7xl">
-                  Special{" "}
-                  <span className="text-[#c3a35e]">
-                    Abilites
-                  </span>
-                </h1>
-              </FadeScaleIn>
-
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-[#8a857a] md:text-base">
-                <FadeScaleIn delay={200}>
-                  <span>
-                    Master the intricacies of Combat, Movement, Stand Combat, Progression Paths, and advanced mechanics in this complete tactical manual.
-                  </span>
-                </FadeScaleIn>
-              </p>
-            </div>
-
-            <FadeScaleIn delay={250}>
-              <div className="border border-[#2a2418] bg-[#0b0b0d] p-5 lg:min-w-[270px]">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 items-center justify-center border border-[#3d3423] bg-[#121116]">
-                    <span className="text-xl text-[#c3a35e] animate-pulse shadow-[0_0_10px_#c3a35e]">♢</span>
-                  </div>
-                  <div>
-                    <span className="block font-mono text-[9px] uppercase tracking-widest text-[#8a857a]">
-                      Current Patch
-                    </span>
-                    <strong className="font-mono text-sm text-white">
-                      v1.00.0 — Combat Systems & Mechanics
-                    </strong>
-                  </div>
-                </div>
-              </div>
-            </FadeScaleIn>
-          </div>
-        </div>
-      </div>
-    </header>
-
-      <nav className="flex flex-wrap gap-2 sm:gap-4 mb-14 pb-2 border-b border-[#2a2418] pt-2 justify-center max-w-7xl mx-auto z-20 relative">
+      <nav className="flex flex-wrap gap-2 sm:gap-4 mb-14 pb-2 border-b border-[#2a2a2a] pt-2 justify-center max-w-7xl mx-auto z-20 relative">
         {TAB_CONFIG.map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center space-x-2 px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap transition-all border ${
+            className={`flex items-center space-x-2 bb-tab px-6 py-3 text-xs sm:text-sm font-medium uppercase tracking-wider whitespace-nowrap ${
               activeTab === tab.id
-                ? 'bg-[#1c1810] text-[#e6c278] border-[#c3a35e] shadow-[0_0_15px_rgba(195,163,94,0.15)]'
-                : 'bg-[#09090c] text-[#8a8578] border-[#1e1b24] hover:text-[#c7c2b5] hover:border-[#3d3322]'
+                ? 'bb-tab-on'
+                : 'bb-tab-off'
             }`}
           >
             {tab.icon}

@@ -1,100 +1,110 @@
 // app/components/loadingscreen.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const STAR = 'polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)';
+
+const MIN_MS = 900; // never flash past
+const MAX_MS = 6000; // never trap anyone
+
+// Loads the things the menu actually needs (fonts + the background video's first frames)
+// so the intro ends when the site is ready, not after a fixed 2 seconds.
+function whenReady(): Promise<void> {
+  const fonts = (document as any).fonts?.ready ?? Promise.resolve();
+  const video = new Promise<void>((resolve) => {
+    const v = document.createElement('video');
+    v.preload = 'auto';
+    v.muted = true;
+    v.oncanplay = () => resolve();
+    v.onerror = () => resolve();
+    v.src = '/stardust-crusaders.mp4';
+  });
+  return Promise.all([fonts, video]).then(() => undefined);
+}
+
 export default function LoadingScreen({ onEnter }: { onEnter: () => void }) {
-  const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const numRef = useRef<HTMLSpanElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const onEnterRef = useRef(onEnter);
+  onEnterRef.current = onEnter;
 
-  // 1. Handles the progress bar incrementing from 0 to 100
   useEffect(() => {
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
-        return prev + 1;
-      });
-    }, 20);
+    let raf = 0;
+    let ready = false;
+    let shown = 0;
+    let finished = false;
+    const t0 = performance.now();
 
-    return () => clearInterval(interval);
-  }, []);
+    whenReady().then(() => (ready = true));
 
-  // 2. Automatically triggers the transition and music hook when progress hits 100%
-  useEffect(() => {
-    if (progress === 100) {
-      const transitionTimer = setTimeout(() => {
-        setLeaving(true);
-        // Jump instantly to the top of the page when entering the game
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        
-        // Gives time for the exit animation before unmounting/triggering music in parent
+    const paint = (p: number) => {
+      if (barRef.current) barRef.current.style.width = `${p}%`;
+      if (numRef.current) numRef.current.textContent = `${Math.round(p)}%`;
+    };
+
+    const tick = (now: number) => {
+      const t = now - t0;
+      const canFinish = (ready && t >= MIN_MS) || t >= MAX_MS;
+      // creep toward 90% while loading, then run to 100% once everything is in
+      const target = canFinish ? 100 : Math.min(90, (t / MIN_MS) * 70 + (ready ? 20 : 0));
+      shown += (target - shown) * (canFinish ? 0.28 : 0.12);
+      if (canFinish && shown > 99.5) shown = 100;
+      paint(shown);
+
+      if (shown >= 100 && !finished) {
+        finished = true;
+        if (labelRef.current) labelRef.current.textContent = 'Ready';
         setTimeout(() => {
-          onEnter();
-        }, 800);
-      }, 400);
-
-      return () => clearTimeout(transitionTimer);
-    }
-  }, [progress, onEnter]);
+          setLeaving(true);
+          window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          setTimeout(() => onEnterRef.current(), 450);
+        }, 220);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <AnimatePresence>
       {!leaving && (
-        /* SOLID PITCH-BLACK CONTAINER (Opaque, No Transparency) */
         <motion.div
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: 'easeInOut' }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black px-4 text-white"
+          exit={{ opacity: 0, scale: 1.06 }}
+          transition={{ duration: 0.45, ease: 'easeIn' }}
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-black px-4 text-white"
         >
-          {/* BLACK OVERLAY THAT FADES FROM PITCH BLACK TO SHOW CONTENT */}
-          <motion.div
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 0 }}
-            transition={{ duration: 1.4, ease: 'easeInOut' }}
-            className="absolute inset-0 z-20 bg-black pointer-events-none"
-          />
+          <div className="p5-stars absolute inset-0 opacity-60" />
 
-          {/* INNER LOADING CONTENT */}
-          <div className="relative z-10 flex flex-col items-center justify-center">
-            {/* LOGO / TITLE */}
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.5 }}
-              className="text-center mb-12"
+          <div className="relative z-10 flex flex-col items-center">
+            <div
+              className="bb-wipe-star mb-8 h-40 w-40 bg-[#c5a059] drop-shadow-[0_0_30px_rgba(197,160,89,0.6)] sm:h-52 sm:w-52"
+              style={{ clipPath: STAR }}
+            />
+
+            <motion.p
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="font-p5 -skew-x-12 text-5xl uppercase tracking-wide text-white [text-shadow:4px_4px_0_#c5a059] sm:text-7xl"
             >
-              <p className="text-[10px] font-mono uppercase tracking-[0.5em] text-[#c5a059] mb-2">
-                Welcome to the world of...
-              </p>
-              <h1 className="font-gloock text-4xl sm:text-6xl uppercase tracking-wider text-white">
-                Beyond Bizarre
-              </h1>
-            </motion.div>
+              Now Loading
+            </motion.p>
 
-            {/* PROGRESS BAR CONTAINER */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: 0.8 }}
-              className="w-full max-w-md space-y-3 font-mono text-xs uppercase tracking-widest text-zinc-400"
-            >
-              <div className="flex justify-between items-center text-[10px]">
-                <span>{progress >= 100 ? 'Initialization Complete' : 'Initializing'}</span>
-                <span className="text-[#c5a059]">{progress}%</span>
+            <div className="mt-8 w-[min(28rem,80vw)]">
+              <div className="mb-2 flex items-end justify-between font-ui text-sm font-semibold tracking-widest text-[#c5a059]">
+                <span ref={labelRef}>Beyond Bizarre</span>
+                <span ref={numRef} className="font-p5 text-2xl text-white">0%</span>
               </div>
-
-              {/* BAR OUTLINE */}
-              <div className="h-[2px] w-full bg-white/10 overflow-hidden relative">
-                <div
-                  className="h-full bg-white transition-all duration-75 ease-out"
-                  style={{ width: `${progress}%` }}
-                />
+              <div className="p5-slant h-4 w-full bg-white/10">
+                <div ref={barRef} className="bb-grad p5-slant h-full w-0" />
               </div>
-            </motion.div>
+            </div>
           </div>
         </motion.div>
       )}

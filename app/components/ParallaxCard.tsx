@@ -26,7 +26,7 @@ export default function ParallaxCard({ title, subtitle, imgSrc }: ParallaxCardPr
   return (
     <div
       ref={ref}
-      className="relative overflow-hidden rounded-lg border border-white/10 bg-[#12141c] p-6 shadow-2xl transition-colors hover:border-[#c5a059]"
+      className="relative overflow-hidden rounded-lg border border-white/10 bg-[#12141c] p-6 shadow-2xl transition-colors hover:border-[#2f8cff]"
     >
       {/* Floating Image Container */}
       <motion.div style={{ y: imageY, scale }} className="relative h-64 w-full overflow-hidden rounded-md">
@@ -40,7 +40,7 @@ export default function ParallaxCard({ title, subtitle, imgSrc }: ParallaxCardPr
 
       {/* Parallax Floating Text */}
       <motion.div style={{ y: textY }} className="relative z-10 -mt-8 px-2">
-        <span className="text-xs uppercase tracking-widest text-[#c5a059] font-mono">
+        <span className="text-xs uppercase tracking-widest text-[#2f8cff] font-mono">
           {subtitle}
         </span>
         <h3 className="font-gloock text-3xl uppercase tracking-wide text-white drop-shadow-lg">
