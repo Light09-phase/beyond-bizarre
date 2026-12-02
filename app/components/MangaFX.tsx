@@ -473,7 +473,7 @@ export function MangaHeader({
 export const SFX_PLACEHOLDER = 'ADD SFX LINK HERE';
 
 export const SFX_SOUNDS = {
-  click: '/audio/Unparryable_Sound.mp3', // every button / link click
+  click: '/audio/Sfx.mp3', // every button / link click
   tab: SFX_PLACEHOLDER, // optional: a different sound for tab buttons (falls back to click)
   volume: 0.5,
 };
